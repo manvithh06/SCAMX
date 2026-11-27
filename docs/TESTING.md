@@ -1,0 +1,171 @@
+# Testing
+
+Three suites, 235 tests. Output below is real, from the current tree.
+
+```bash
+.venv/bin/python -m pytest          # backend     175
+cd frontend && npm test             # frontend     48
+node --test extension/test/         # extension    12
+```
+
+---
+
+## Backend — 175 tests
+
+```
+$ .venv/bin/python -m pytest -q
+...........................................................................
+...........................................................................
+.........................
+175 passed, 1 warning in 3.44s
+```
+
+The single warning is an upstream `anyio` deprecation inside Starlette's
+`TestClient`, not SCAMX code.
+
+| File | Tests | Covers |
+|---|---|---|
+| `test_url_features.py` | 29 | Feature extraction, public-suffix parsing, malformed-input regressions |
+| `test_domain_dna.py` | 17 | Allowlist, brand tokens, typosquats, homoglyph folding, mixed scripts |
+| `test_text_analysis.py` | 30 | Rule signals, negation handling, all 14 categories, spam-vs-fraud |
+| `test_extractors.py` | 16 | URL/phone/email/UPI extraction, fingerprinting, previews |
+| `test_risk_engine.py` | 25 | **The integrity properties** — see below |
+| `test_explainer.py` | 11 | Deterministic output, grounding validation, LLM rejection |
+| `test_api_scans.py` | 32 | Every endpoint end to end against a real database |
+| `test_graph_and_reports.py` | 16 | Graph construction, edge semantics, moderation, analytics |
+| `test_rate_limit.py` | 14 | Sliding window, per-client and per-bucket isolation |
+
+### The tests that matter most
+
+These encode the product's guarantees. If one fails, a claim in the README has
+become false.
+
+```
+test_model_alone_cannot_reach_dangerous           a classifier cannot escalate alone
+test_model_cap_is_below_the_dangerous_band        structural proof, input-independent
+test_inference_only_evidence_cannot_escalate      a severe verdict needs a checkable fact
+test_single_family_is_capped_at_suspicious        one family cannot escalate, however heavy
+test_conflict_caps_dangerous_down_to_suspicious   contradiction → uncertainty
+test_conflict_raises_safe_up_to_suspicious        …from either direction
+test_insufficient_evidence_is_distinct_from_safe  "unknown" is not "clean"
+test_risk_score_and_model_confidence_stay_separate
+test_legitimate_otp_sms_is_not_flagged            the headline false positive
+test_marketing_sms_is_not_treated_as_fraud        spam ≠ fraud
+test_email_display_text_decoy_does_not_earn_trust_credit
+test_raw_content_is_not_persisted_by_default      privacy default is real
+test_public_config_exposes_no_secrets
+test_search_filter_is_parameterised               SQL injection
+test_report_does_not_affect_a_scan_verdict        community reports are not evidence
+test_graph_has_no_shared_ownership_relationship   no attribution claims
+test_out_of_distribution_text_model_does_not_argue_for_safety
+```
+
+### Isolation
+
+`tests/conftest.py` points `DATABASE_URL` at a fresh temp SQLite file *before*
+settings are imported, so tests never touch a developer's `scamx.db`. Rate
+limits are raised for functional tests; the limiter has its own suite.
+
+---
+
+## Frontend — 48 tests
+
+```
+$ npm test
+ ✓ src/test/UntrustedText.test.tsx  (7 tests)
+ ✓ src/test/EvidenceCard.test.tsx   (5 tests)
+ ✓ src/test/Verdict.test.tsx       (12 tests)
+ ✓ src/test/pages.test.tsx         (24 tests)
+
+ Test Files  4 passed (4)
+      Tests  48 passed (48)
+```
+
+| File | Covers |
+|---|---|
+| `UntrustedText.test.tsx` | Markup in content never becomes an element; bidi overrides replaced |
+| `Verdict.test.tsx` | Score and confidence stay separate; INSUFFICIENT_EVIDENCE draws no arc |
+| `EvidenceCard.test.tsx` | Observation/inference labels, signed weights, source badges |
+| `pages.test.tsx` | Every page renders against mocked API; honest empty and error states |
+
+Page tests also assert that specific honesty statements are still present —
+"does not visit links", "does not display global", "not trained", "reserved
+example domain". If someone deletes a disclaimer, a test fails.
+
+Two jsdom gaps are polyfilled in `src/test/setup.ts`: `ResizeObserver` (Recharts)
+and `matchMedia`. These are environment gaps, not stubs of SCAMX behaviour.
+
+---
+
+## Extension — 12 tests
+
+```
+$ node --test extension/test/
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+```
+
+These guard the **privacy boundary** — the rules deciding whether a URL leaves
+the browser at all. A regression here is a privacy bug.
+
+```
+public https pages are eligible
+non-http schemes are never sent              chrome://, file://, data:, javascript:
+private, loopback and link-local hosts are never sent
+public addresses just outside the private ranges remain eligible   172.15 / 172.32
+cloud metadata endpoints are never sent      169.254.169.254, metadata.google.internal
+skip-listed hosts and their subdomains are not sent
+the backend is never scanned by itself
+a malformed backend URL does not block scanning
+garbage input is rejected rather than throwing
+cache returns stored values and expires them
+cache evicts the oldest entry at capacity
+cache can be cleared, as it is when the backend changes
+```
+
+---
+
+## Static checks
+
+```bash
+cd frontend && npx tsc -b --noEmit   # TypeScript strict, noUnusedLocals — clean
+cd frontend && npm run build         # production build — succeeds
+```
+
+---
+
+## Verified by running, not by test
+
+Some claims are only meaningful if the thing actually runs. These were each
+checked manually and the results are in the commit history:
+
+| Claim | How it was verified |
+|---|---|
+| Backend starts | `./scripts/devserver.sh start` → health reports models loaded, OCR available |
+| Frontend starts | `npm run dev` → serves, and `/api` proxies through to a real scan |
+| Migrations apply | `alembic upgrade head` → 9 tables, 25 indexes; `downgrade base` → clean; re-upgrade → 9 tables |
+| OCR works | Generated screenshot → 95.25% mean confidence, URL extracted intact |
+| PostgreSQL works | Compose stack → native `uuid` and `timestamptz` columns, scans persisted |
+| Docker Compose works | Full stack up; scan, OCR and graph all exercised through nginx |
+| Security headers present | `curl -I` → CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy |
+| Rate limiting works | 34 rapid scans → 25 × 200 then 9 × 429 with `retry_after_seconds` |
+| Upload validation works | `.txt` → 415; a non-image named `.png` → in-band OCR error, no scan |
+| No secret leakage | `/config/public` asserted free of the salt, key and database URL |
+| Compose refuses weak config | `docker compose config` without `FINGERPRINT_SALT` → hard error |
+
+---
+
+## Gaps
+
+Stated rather than implied:
+
+- **No Playwright/E2E suite.** Page tests render real components against mocked
+  HTTP, so they catch render and wiring errors but not real browser behaviour.
+- **No load testing.** Per-scan latency is recorded (median 9 ms locally) but
+  concurrency limits are unmeasured.
+- **Extension UI untested.** The privacy logic is covered; `popup.js` and
+  `options.js` DOM code is not, as it needs a browser harness.
+- **Rule-engine accuracy unmeasured.** Behaviour is asserted; precision and
+  recall are not, for want of a labelled Indian scam corpus. See
+  [MODELS.md](MODELS.md#what-is-not-measured).
