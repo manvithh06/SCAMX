@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/*.pyc
+.git
+.github
+ml/datasets
+docs
+*.db
+*.sqlite*
+.devserver.*
+.env
+frontend/coverage

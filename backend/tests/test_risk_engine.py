@@ -10,6 +10,7 @@ import pytest
 
 from app.db.models.enums import EvidenceKind, EvidenceSource, Severity, Verdict
 from app.services.risk_engine import (
+    MIN_FAMILIES_FOR_DANGEROUS,
     MODEL_CAP,
     SUSPICIOUS_MAX,
     Evidence,
@@ -48,15 +49,67 @@ def test_model_plus_independent_observation_can_reach_dangerous():
     ]
     result = assess(evidence, model_confidence=1.0, heuristic_only=False)
     assert result.verdict == Verdict.DANGEROUS
-    assert len({e.source for e in result.risk_evidence}) >= 2
+    assert len({e.family for e in result.risk_evidence}) >= MIN_FAMILIES_FOR_DANGEROUS
 
 
-def test_single_source_is_capped_at_suspicious():
-    """Many signals from one parser are still one source."""
-    evidence = [ev(30.0, code=f"p.{i}", family=f"fam{i}") for i in range(4)]
+def test_single_family_is_capped_at_suspicious():
+    """One family cannot escalate however heavy its evidence.
+
+    The weight here is deliberately well past the DANGEROUS band so the test
+    exercises the corroboration gate rather than a family cap - with a capped
+    family the score never reaches 60 and the gate is never consulted.
+    """
+    evidence = [ev(80.0, code="x.single", family="uncapped_test_family")]
+    result = assess(evidence)
+    assert result.risk_score >= 60, "evidence must reach the DANGEROUS band first"
+    assert result.verdict == Verdict.SUSPICIOUS
+    assert any("two separate categories" in limit for limit in result.limitations)
+
+
+def test_a_capped_family_cannot_reach_the_dangerous_band_alone():
+    """Six views of one underlying fact stay well below escalation."""
+    evidence = [ev(30.0, code=f"u.{i}", family="url_structure") for i in range(6)]
+    result = assess(evidence)
+    assert result.risk_score == 30
+    assert result.verdict == Verdict.SUSPICIOUS
+
+
+def test_inference_only_evidence_cannot_escalate():
+    """A verdict this severe must rest on at least one checkable fact."""
+    evidence = [
+        Evidence(
+            code=f"guess.{i}",
+            label="An interpretation",
+            detail="",
+            severity=Severity.HIGH,
+            weight=40.0,
+            kind=EvidenceKind.INFERENCE,
+            source=EvidenceSource.HEURISTIC,
+            family=f"fam{i}",
+        )
+        for i in range(3)
+    ]
     result = assess(evidence)
     assert result.verdict == Verdict.SUSPICIOUS
-    assert any("single source" in limit for limit in result.limitations)
+    assert any("directly observed fact" in limit for limit in result.limitations)
+
+
+def test_multiple_independent_families_with_an_observation_can_escalate():
+    """The rule engine is one `source` but many independent patterns.
+
+    Counting sources treated four distinct findings as one and capped
+    text-only scams - the ones carrying no link to corroborate - at
+    SUSPICIOUS even when every lever of the scam was present.
+    """
+    evidence = [
+        ev(20.0, family="text_isolation", code="text.secrecy_instruction"),
+        ev(18.0, family="text_pressure", code="text.threat_consequence"),
+        ev(16.0, family="text_payment", code="text.payment_demand"),
+        ev(16.0, family="scam_category", code="category.digital_arrest"),
+    ]
+    result = assess(evidence)
+    assert result.verdict == Verdict.DANGEROUS
+    assert len({e.family for e in result.risk_evidence}) >= MIN_FAMILIES_FOR_DANGEROUS
 
 
 # --- Contradictory evidence ------------------------------------------------
@@ -112,11 +165,25 @@ def test_family_caps_prevent_double_counting():
     assert result.score_breakdown["url_structure"] == 30.0  # the declared cap
 
 
+def test_out_of_distribution_text_model_does_not_argue_for_safety():
+    """The model has never seen a UPI or digital-arrest lure.
+
+    Letting it pull the score down for a pattern it cannot represent would be
+    worse than ignoring it.
+    """
+    item = model_evidence_for_text(0.28, has_fraud_category=True)
+    assert item.weight == 0.0
+    assert "never trained on" in item.detail
+
+    # With no fraud cues it may still argue mildly for safety.
+    assert model_evidence_for_text(0.28, has_fraud_category=False).weight < 0
+
+
 def test_benign_evidence_reduces_the_score():
-    risky = assess([ev(50.0, family="text_social_engineering")]).risk_score
+    risky = assess([ev(50.0, family="text_pressure")]).risk_score
     softened = assess(
         [
-            ev(50.0, family="text_social_engineering"),
+            ev(50.0, family="text_pressure"),
             ev(-20.0, severity=Severity.INFO, family="benign_text", code="b.x"),
         ]
     ).risk_score

@@ -1,0 +1,24 @@
+/*
+ * Page-level stylesheet for the warning host element.
+ *
+ * The banner itself lives in a closed shadow root with its own inline styles,
+ * so this file only has to pin down the host element: the page must not be able
+ * to reposition, hide or clip it.
+ */
+#scamx-warning-host {
+  all: initial;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: visible !important;
+  z-index: 2147483647 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transform: none !important;
+  filter: none !important;
+  clip-path: none !important;
+}

@@ -28,14 +28,18 @@ _FAMILY_FOR_CODE: dict[str, str] = {
     "text.credential_request": "text_credential",
     "text.identity_document_request": "text_credential",
     "text.remote_access_request": "text_credential",
-    "text.urgency_pressure": "text_social_engineering",
-    "text.threat_consequence": "text_social_engineering",
-    "text.payment_demand": "text_social_engineering",
-    "text.unsolicited_reward": "text_social_engineering",
-    "text.secrecy_instruction": "text_social_engineering",
-    "text.generic_greeting": "text_social_engineering",
-    "text.click_link_instruction": "text_social_engineering",
-    "text.shouting_formatting": "text_social_engineering",
+    # Fear and urgency: correlated, so they share one capped family.
+    "text.urgency_pressure": "text_pressure",
+    "text.threat_consequence": "text_pressure",
+    "text.generic_greeting": "text_pressure",
+    "text.click_link_instruction": "text_pressure",
+    "text.shouting_formatting": "text_pressure",
+    # Money being requested: an independent fact about the message.
+    "text.payment_demand": "text_payment",
+    "text.unsolicited_reward": "text_payment",
+    # Cutting the victim off from a second opinion: independent again, and the
+    # single most conclusive lever when it appears.
+    "text.secrecy_instruction": "text_isolation",
     "text.opt_out_present": "benign_text",
     "text.otp_do_not_share_notice": "benign_text",
     "text.transactional_receipt": "benign_text",
@@ -164,7 +168,7 @@ def scan_text_content(text: str, *, scan_label: str = "message") -> TextScanResu
                 weight=14.0,
                 kind=EvidenceKind.OBSERVATION,
                 source=EvidenceSource.PARSER,
-                family="text_social_engineering",
+                family="text_payment",
                 matches=extracted.upi_ids[:3],
             )
         )

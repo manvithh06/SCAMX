@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "SCAMX - Before You Click",
+  "version": "1.0.0",
+  "description": "Checks a link's structure against your own SCAMX server before you open it. Off by default; sends URLs only, never page content.",
+  "minimum_chrome_version": "102",
+
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+
+  "background": { "service_worker": "background.js", "type": "module" },
+
+  "action": {
+    "default_title": "SCAMX",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "128": "icons/icon128.png" }
+  },
+
+  "options_page": "options.html",
+
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "128": "icons/icon128.png" },
+
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "css": ["warning.css"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+
+  "web_accessible_resources": [
+    { "resources": ["icons/icon128.png"], "matches": ["http://*/*", "https://*/*"] }
+  ]
+}

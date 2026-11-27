@@ -37,6 +37,14 @@ class Settings(BaseSettings):
     # --- CORS ---
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    # Host header allowlist, enforced in production only. Comma-separated.
+    # Defaults to "*" because the service is normally reached through a reverse
+    # proxy (nginx in docker-compose) on an internal network, where the Host is
+    # whatever the proxy sends and a narrow list silently 400s every request -
+    # including the container healthcheck. Set it explicitly when the service
+    # is exposed directly to the internet.
+    allowed_hosts: str = "*"
+
     # --- Rate limiting ---
     rate_limit_scan: str = "30/minute"
     rate_limit_default: str = "120/minute"
@@ -74,6 +82,10 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def allowed_host_list(self) -> list[str]:
+        return [h.strip() for h in self.allowed_hosts.split(",") if h.strip()] or ["*"]
 
     @property
     def artifacts_path(self) -> Path:

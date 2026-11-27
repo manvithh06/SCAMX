@@ -1,0 +1,78 @@
+# SCAMX local stack: PostgreSQL + backend + frontend.
+#
+#   cp .env.example .env     # then set FINGERPRINT_SALT and POSTGRES_PASSWORD
+#   docker compose up --build
+#
+# Frontend: http://localhost:8080   API docs: http://localhost:8080/api/v1/health
+#
+# The backend is NOT published to the host: the frontend's nginx proxies /api to
+# it on the internal network, so there is one entry point and no CORS.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-scamx}
+      POSTGRES_USER: ${POSTGRES_USER:-scamx}
+      # No default: compose fails loudly rather than starting with a known password.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-scamx} -d ${POSTGRES_DB:-scamx}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SCAMX_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-scamx}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-scamx}
+      # Requests arrive from nginx on the same origin, so no browser origin
+      # needs to be allowlisted.
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      # nginx forwards the browser's Host, and the healthcheck uses 127.0.0.1,
+      # so both must be accepted. Narrow this further only if you also know
+      # which Host your proxy sends.
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-*}
+      FINGERPRINT_SALT: ${FINGERPRINT_SALT:?set FINGERPRINT_SALT in .env}
+      STORE_RAW_CONTENT: ${STORE_RAW_CONTENT:-false}
+      STORE_SCREENSHOTS: ${STORE_SCREENSHOTS:-false}
+      RETENTION_DAYS: ${RETENTION_DAYS:-90}
+      MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-5242880}
+      RATE_LIMIT_SCAN: ${RATE_LIMIT_SCAN:-30/minute}
+      ML_ARTIFACTS_DIR: /app/ml/artifacts
+      OCR_ENABLED: ${OCR_ENABLED:-true}
+      # Optional. Leave unset to use the deterministic explainer.
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-claude-sonnet-5}
+    expose:
+      - "8000"
+    security_opt:
+      - no-new-privileges:true
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  pgdata:

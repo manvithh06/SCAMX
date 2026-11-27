@@ -86,6 +86,12 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
             "FINGERPRINT_SALT is the default value. Set a unique salt before "
             "any real deployment."
         )
+    if settings.scamx_env == "production" and settings.allowed_host_list == ["*"]:
+        logger.warning(
+            "ALLOWED_HOSTS is '*', so any Host header is accepted. This is fine "
+            "behind a reverse proxy that validates Host, but set it to your real "
+            "hostnames if the service is exposed directly."
+        )
 
     yield
     logger.info("SCAMX shutting down")
@@ -120,8 +126,12 @@ def create_app() -> FastAPI:
     )
 
     if settings.scamx_env == "production":
-        # Blocks Host-header spoofing when deployed behind a proxy.
-        app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*.localhost", "localhost"])
+        # Blocks Host-header spoofing. The list must include whatever Host the
+        # reverse proxy forwards, which in a container network is the service
+        # name - hardcoding localhost here 400s every proxied request.
+        app.add_middleware(
+            TrustedHostMiddleware, allowed_hosts=settings.allowed_host_list
+        )
 
     app.include_router(api_router, prefix=settings.api_v1_prefix)
 

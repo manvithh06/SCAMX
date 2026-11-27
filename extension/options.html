@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SCAMX settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>SCAMX extension settings</h1>
+
+      <section class="card">
+        <h2>Protection</h2>
+        <label class="row">
+          <input type="checkbox" id="enabled" />
+          <span>
+            <strong>Check pages as I browse</strong>
+            <em>Off by default. While off, the extension sends nothing anywhere.</em>
+          </span>
+        </label>
+        <label class="row">
+          <input type="checkbox" id="warnOnDangerous" />
+          <span>
+            <strong>Warn on DANGEROUS</strong>
+            <em>Show an in-page banner when the verdict reaches the dangerous band.</em>
+          </span>
+        </label>
+        <label class="row">
+          <input type="checkbox" id="warnOnSuspicious" />
+          <span>
+            <strong>Warn on SUSPICIOUS too</strong>
+            <em>More warnings, including some on legitimate sites. The backend's measured false-positive rate is about 10%.</em>
+          </span>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Backend</h2>
+        <label class="field">
+          <span class="label">SCAMX API address</span>
+          <input type="url" id="backendUrl" placeholder="http://127.0.0.1:8000" spellcheck="false" />
+          <em>Your own SCAMX server. URLs are sent only here, never to a third party.</em>
+        </label>
+        <button id="test" type="button" class="btn btn-ghost">Test connection</button>
+        <p id="test-result" class="result"></p>
+      </section>
+
+      <section class="card">
+        <h2>Never check these hosts</h2>
+        <label class="field">
+          <span class="label">One host per line</span>
+          <textarea id="skipHosts" rows="5" spellcheck="false"></textarea>
+          <em>
+            Subdomains are covered automatically. Private, loopback and
+            link-local addresses are always skipped regardless of this list.
+          </em>
+        </label>
+      </section>
+
+      <section class="card note">
+        <h2>What this extension sends</h2>
+        <ul>
+          <li><strong>Sends:</strong> the URL of a top-level page you navigate to, to the address above, only while protection is on.</li>
+          <li><strong>Never sends:</strong> page content, form data, passwords, cookies, or your browsing history.</li>
+          <li><strong>Never sends anywhere else:</strong> the backend address above is the only network destination.</li>
+        </ul>
+        <h2>Limitations</h2>
+        <ul>
+          <li>The backend judges a URL's structure and never loads the page, so it cannot tell you what a site contains.</li>
+          <li>Its measured recall is roughly 65% on held-out data: <strong>no warning does not mean safe</strong>.</li>
+          <li>Checks run after navigation starts, so a warning appears shortly after the page begins loading. It is a prompt to reconsider, not a block.</li>
+          <li>If the backend is unreachable, no warning is shown — browsing is never blocked by a failed check.</li>
+        </ul>
+      </section>
+
+      <p id="saved" class="saved" role="status"></p>
+    </main>
+    <script src="options.js" type="module"></script>
+  </body>
+</html>

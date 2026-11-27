@@ -72,7 +72,16 @@ FAMILY_CAPS: dict[str, float] = {
     "brand_impersonation": 45.0,
     "url_structure": 30.0,
     "url_hosting": 25.0,
-    "text_social_engineering": 45.0,
+    # Social-engineering evidence is split because these are independent
+    # levers, not three views of one fact: a threat of consequences, an
+    # instruction to stay silent, and a demand for money are separate
+    # observations, and a message doing all three is substantially more
+    # clearly fraud than one doing any single one. Collapsing them into one
+    # capped family under-scored exactly the highest-loss patterns (digital
+    # arrest, which uses all three and carries no link to corroborate).
+    "text_pressure": 35.0,
+    "text_payment": 28.0,
+    "text_isolation": 22.0,
     "text_credential": 35.0,
     "scam_category": 30.0,
     # Email evidence is split into three families because they are genuinely
@@ -91,8 +100,15 @@ FAMILY_CAPS: dict[str, float] = {
     "benign_structure": 20.0,
 }
 
-# Minimum independent sources required to return DANGEROUS.
-MIN_SOURCES_FOR_DANGEROUS = 2
+# Minimum independent evidence families required to return DANGEROUS.
+#
+# Families rather than `source`: the rule engine is a single `source` but many
+# independently-authored patterns, so counting sources treated four distinct
+# findings as one and capped text-only scams at SUSPICIOUS even when every
+# lever of the scam was present. A family is the right unit of independence,
+# and the model is its own family - so a classifier still cannot escalate
+# alone, which is the property the gate exists to protect.
+MIN_FAMILIES_FOR_DANGEROUS = 2
 
 _SEVERITY_RANK = {
     Severity.INFO: 0,
@@ -242,6 +258,30 @@ def model_evidence_for_text(
     the two is exactly how scam detectors end up flagging every sale SMS.
     """
     if probability < threshold:
+        if has_fraud_category:
+            # The model is demonstrably out of distribution here: it was trained
+            # on 2011-era UK/Singapore SMS and has never seen a UPI collect
+            # request, a KYC lure or a digital-arrest script. Letting it argue
+            # for safety about a pattern it cannot represent would be worse than
+            # ignoring it, so its weight is zeroed and the mismatch is stated.
+            return Evidence(
+                code="model.text_out_of_distribution",
+                label="Text model does not recognise this pattern",
+                detail=(
+                    f"The text classifier scored this {probability:.0%} on its spam "
+                    "scale, below its threshold - but rule-based cues identify a "
+                    "known scam pattern it was never trained on. Its training "
+                    "corpus contains no UPI, KYC or law-enforcement-impersonation "
+                    "lures, so this disagreement carries no weight either way."
+                ),
+                severity=Severity.INFO,
+                weight=0.0,
+                kind=EvidenceKind.INFERENCE,
+                source=EvidenceSource.ML_MODEL,
+                family="context",
+                matches=(f"p(spam)={probability:.4f}",),
+            )
+
         weight = -6.0 * min(1.0, (threshold - probability) / max(1e-6, threshold))
         return Evidence(
             code="model.text_below_threshold",
@@ -374,15 +414,22 @@ def assess(
     conflicting = bool(strong_risk and strong_benign)
 
     # --- Corroboration gate ---
-    risk_sources = {e.source for e in evidence if e.weight > 0}
-    corroborated = len(risk_sources) >= MIN_SOURCES_FOR_DANGEROUS
+    # DANGEROUS requires risk evidence from at least two independent families
+    # AND at least one directly observed fact. The second condition is what
+    # stops a pile of interpretations escalating on its own: a verdict this
+    # severe must rest on something the user can check for themselves.
+    positive = [e for e in evidence if e.weight > 0]
+    risk_families = {e.family for e in positive}
+    has_observation = any(e.kind == EvidenceKind.OBSERVATION for e in positive)
+    corroborated = len(risk_families) >= MIN_FAMILIES_FOR_DANGEROUS and has_observation
 
     if verdict == Verdict.DANGEROUS and not corroborated:
         verdict = Verdict.SUSPICIOUS
         limitations.append(
-            "All of the risk evidence came from a single source, so this is "
-            "reported as suspicious rather than dangerous. Independent "
-            "corroboration is required before SCAMX escalates a verdict."
+            "The risk evidence is not independent enough to escalate: SCAMX "
+            "requires findings from at least two separate categories, including "
+            "at least one directly observed fact, before reporting something as "
+            "dangerous. This is reported as suspicious instead."
         )
     # The conflict gate moves the verdict toward SUSPICIOUS from EITHER
     # direction. When strong evidence exists on both sides the honest answer is
