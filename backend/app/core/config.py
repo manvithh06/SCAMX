@@ -1,0 +1,100 @@
+"""Application configuration, loaded from environment variables."""
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Repository root: backend/app/core/config.py -> parents[3]
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+class Settings(BaseSettings):
+    """Typed application settings.
+
+    Values come from the process environment, falling back to a `.env` file at
+    the repository root. No secret ever has a usable default.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=(REPO_ROOT / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    # --- Core ---
+    scamx_env: Literal["development", "production"] = "development"
+    log_level: str = "INFO"
+    api_v1_prefix: str = "/api/v1"
+
+    # --- Database ---
+    database_url: str = "sqlite:///./scamx.db"
+
+    # --- CORS ---
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    # --- Rate limiting ---
+    rate_limit_scan: str = "30/minute"
+    rate_limit_default: str = "120/minute"
+
+    # --- Limits ---
+    max_upload_bytes: int = 5 * 1024 * 1024
+    max_text_length: int = 20_000
+
+    # --- Privacy ---
+    store_raw_content: bool = False
+    store_screenshots: bool = False
+    retention_days: int = 90
+    fingerprint_salt: str = "change-me-in-production"
+
+    # --- OCR ---
+    tessdata_prefix: str = "./backend/data/tessdata"
+    ocr_enabled: bool = True
+
+    # --- ML ---
+    ml_artifacts_dir: str = "./ml/artifacts"
+
+    # --- LLM ---
+    llm_provider: Literal["none", "anthropic", "openai"] = "none"
+    llm_api_key: str = ""
+    llm_model: str = "claude-sonnet-5"
+    llm_base_url: str = ""
+    llm_timeout_seconds: int = 20
+
+    @field_validator("log_level")
+    @classmethod
+    def _upper(cls, v: str) -> str:
+        return v.upper()
+
+    # --- Derived helpers ---
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def artifacts_path(self) -> Path:
+        p = Path(self.ml_artifacts_dir)
+        return p if p.is_absolute() else (REPO_ROOT / p).resolve()
+
+    @property
+    def tessdata_path(self) -> Path:
+        p = Path(self.tessdata_prefix)
+        return p if p.is_absolute() else (REPO_ROOT / p).resolve()
+
+    @property
+    def llm_configured(self) -> bool:
+        """True only when a provider *and* a key are present."""
+        return self.llm_provider != "none" and bool(self.llm_api_key.strip())
+
+    @property
+    def is_sqlite(self) -> bool:
+        return self.database_url.startswith("sqlite")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Env
+.env
+.env.local
+*.env
+!.env.example
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# ML artifacts & datasets (large / reproducible via scripts)
+ml/datasets/raw/*
+!ml/datasets/raw/.gitkeep
+ml/datasets/processed/*
+!ml/datasets/processed/.gitkeep
+ml/artifacts/*.joblib
+ml/artifacts/*.pkl
+
+# Tesseract language data (downloaded by scripts/setup_ocr.sh)
+backend/data/tessdata/
+
+# Uploads / runtime
+backend/data/uploads/
+*.log
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
