@@ -129,6 +129,17 @@ describe('InvestigationPage', () => {
 });
 
 describe('SettingsPage', () => {
+  it('states the retention window and whether purging is automatic', async () => {
+    mockApi({
+      '/config/public': fixtures.config,
+      '/models/status': fixtures.models,
+      '/health': fixtures.health,
+    });
+    renderWithProviders(<SettingsPage />);
+    await waitFor(() => expect(screen.getByText('90 days')).toBeInTheDocument());
+    expect(screen.getByText('every 24h')).toBeInTheDocument();
+  });
+
   it('shows measured metrics for a trained model', async () => {
     mockApi({
       '/config/public': fixtures.config,

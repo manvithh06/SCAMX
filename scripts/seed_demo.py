@@ -36,7 +36,6 @@ from app.db.models import (  # noqa: E402
     ExtractedIndicator,
     IndicatorRelationship,
     Scan,
-    ScanIndicator,
 )
 from app.db.session import SessionLocal, engine  # noqa: E402
 from app.services import scan_service  # noqa: E402
@@ -216,36 +215,22 @@ def build_demo_screenshot() -> bytes:
 
 
 def clear_demo() -> int:
-    """Delete demo scans and any indicator left with no remaining references."""
+    """Delete demo scans and demo reports.
+
+    Goes through the same `delete_scans` path as the API and the retention
+    reaper, so indicators shared with real scans keep accurate counts and
+    indicators referenced only by demo scans are removed.
+    """
+    from app.services.retention_service import delete_scans
+
     with SessionLocal() as db:
         demo_ids = list(db.scalars(select(Scan.id).where(Scan.is_demo.is_(True))))
-        if demo_ids:
-            # Evidence and scan_indicators cascade from the scan rows.
-            db.execute(delete(Scan).where(Scan.id.in_(demo_ids)))
+        delete_scans(db, demo_ids)
 
         # Demo reports are identified by their fictional indicator values.
         demo_values = [value for _, value, _ in DEMO_REPORTS]
         db.execute(delete(CommunityReport).where(CommunityReport.indicator_value.in_(demo_values)))
-
         db.commit()
-
-        # Drop indicators no scan references any more, then their dangling edges.
-        orphans = list(
-            db.scalars(
-                select(ExtractedIndicator.id).where(
-                    ~ExtractedIndicator.id.in_(select(ScanIndicator.indicator_id))
-                )
-            )
-        )
-        if orphans:
-            db.execute(
-                delete(IndicatorRelationship).where(
-                    IndicatorRelationship.source_id.in_(orphans)
-                    | IndicatorRelationship.target_id.in_(orphans)
-                )
-            )
-            db.execute(delete(ExtractedIndicator).where(ExtractedIndicator.id.in_(orphans)))
-            db.commit()
 
         return len(demo_ids)
 

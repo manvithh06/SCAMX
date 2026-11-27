@@ -128,6 +128,16 @@ export function SettingsPage() {
                     : `${config.data.privacy.retention_days} days`
                 }
               />
+              {config.data.privacy.retention_days > 0 && (
+                <DetailRow
+                  label="Automatic purge"
+                  value={
+                    config.data.privacy.retention_sweep_interval_hours > 0
+                      ? `every ${config.data.privacy.retention_sweep_interval_hours}h`
+                      : 'off - run scripts/purge_expired.py on a schedule'
+                  }
+                />
+              )}
               <DetailRow
                 label="URL analysis is passive only"
                 value={config.data.privacy.passive_url_analysis_only}

@@ -24,7 +24,7 @@ The 15 gates from the project brief.
 | 9 | Graph reflects stored evidence | ✅ | Every node and edge is a DB row; `test_every_edge_declares_a_relationship_and_an_explanation` |
 | 10 | Dashboard loads real backend data | ✅ | Aggregates only this deployment's scans; demo rows excluded and counted separately |
 | 11 | Missing LLM credentials do not break the app | ✅ | `LLM_PROVIDER=none` is the **default**; deterministic explainer is the reference path |
-| 12 | Tests run | ✅ | 188 backend + 53 frontend + 12 extension = **253 passing** |
+| 12 | Tests run | ✅ | 200 backend + 54 frontend + 12 extension = **266 passing** |
 | 13 | Docker Compose starts the services | ✅ | Full stack verified on PostgreSQL — see [DEPLOYMENT.md](docs/DEPLOYMENT.md#verified) |
 | 14 | README setup instructions accurate | ✅ | Followed from a clean clone |
 | 15 | No fake stats or invented accuracy | ✅ | All metrics read from training metadata; untrained → `metrics: null` and "not trained" in the UI |
@@ -212,8 +212,18 @@ query fields, configurable retention, privacy-conscious defaults.
 metrics are read from artifact metadata. Populating it would let the API report
 historical model performance.
 
-◐ Retention is configurable but **no scheduled reaper ships** — the SQL is in
-[DEPLOYMENT.md](docs/DEPLOYMENT.md#retention).
+✅ **Retention is enforced.** An in-process sweep runs at startup and every
+`RETENTION_SWEEP_INTERVAL_HOURS` (default 24); `scripts/purge_expired.py`
+(with `--dry-run`) serves external schedulers. Removes expired non-demo scans
+and unmoderated/rejected reports; keeps verified reports and demo data. Last
+sweep is reported in `/health`. Verified live and via 12 tests.
+
+✅ **Deletion keeps the graph honest** (fixed a pre-existing bug):
+`DELETE /scans/{id}` used to leave indicators with stale `occurrence_count`
+and `worst_verdict`, and orphans once their last scan went. All deletion paths
+— API, reaper, demo seeder — now share `retention_service.delete_scans`, which
+recomputes aggregates from remaining links and removes orphans; the sweep also
+heals orphans left by earlier versions.
 
 ## ML project structure ✅
 
@@ -270,7 +280,6 @@ Collected here so nothing has to be inferred from a ◐.
 | No DNS / WHOIS / certificate enrichment | Needs a safe sandboxed fetcher | Build one with strict SSRF controls, or use a vetted API |
 | No redirect following | Same | Sandboxed fetcher with a hop limit |
 | `model_versions` unused | Metrics come from artifact metadata | Write a row per training run |
-| No retention reaper | Configurable, not automated | A scheduled job honouring `RETENTION_DAYS` |
 | No authentication | Single-tenant by design | Add an auth layer before any multi-user exposure |
 | No E2E browser tests | Page tests mock HTTP | Playwright against the compose stack |
 | Extension UI untested | Needs a browser harness | `@web/test-runner` or Playwright |

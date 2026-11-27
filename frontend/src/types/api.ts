@@ -280,6 +280,8 @@ export interface PublicConfig {
     stores_raw_content: boolean;
     stores_screenshots: boolean;
     retention_days: number;
+    /** 0 when no in-process sweep runs (retention then relies on an external scheduler). */
+    retention_sweep_interval_hours: number;
     passive_url_analysis_only: boolean;
     notice: string;
   };

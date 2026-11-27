@@ -26,6 +26,9 @@ os.environ["LLM_API_KEY"] = ""
 os.environ["RATE_LIMIT_SCAN"] = "10000/minute"
 os.environ["RATE_LIMIT_DEFAULT"] = "10000/minute"
 os.environ["RATE_LIMIT_REPORT"] = "10000/minute"
+# The background reaper would race the tests' own fixtures; retention has
+# dedicated tests that call the service directly.
+os.environ["RETENTION_SWEEP_INTERVAL_HOURS"] = "0"
 
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402

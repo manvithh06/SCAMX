@@ -29,6 +29,7 @@ from app.schemas.scans import (
     UrlScanRequest,
 )
 from app.services import scan_service
+from app.services.retention_service import delete_scans
 
 router = APIRouter(prefix="/scans", tags=["scans"])
 
@@ -361,14 +362,13 @@ async def submit_feedback(
     response_class=Response,
     summary="Delete a scan and its derived data",
     description=(
-        "Permanently removes the scan, its evidence and its indicator links. "
-        "Shared indicator nodes are retained when other scans still reference "
-        "them."
+        "Permanently removes the scan, its evidence, feedback and indicator "
+        "links. Shared indicator nodes are kept while other scans reference "
+        "them, with their counts and verdict hints recomputed from the scans "
+        "that remain; indicators no other scan references are removed."
     ),
 )
 async def delete_scan(scan_id: uuid.UUID, db: Session = Depends(get_db)) -> None:
-    scan = db.get(Scan, scan_id)
-    if scan is None:
+    if db.get(Scan, scan_id) is None:
         raise NotFoundError(f"No scan exists with id {scan_id}.")
-    db.delete(scan)
-    db.commit()
+    delete_scans(db, [scan_id])

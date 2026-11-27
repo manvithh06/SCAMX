@@ -1,6 +1,8 @@
 """SCAMX FastAPI application."""
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import logging
 from contextlib import asynccontextmanager
 
@@ -95,7 +97,33 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
             "hostnames if the service is exposed directly."
         )
 
+    sweep_task: asyncio.Task | None = None
+    if settings.retention_days > 0 and settings.retention_sweep_interval_hours > 0:
+        from app.services.retention_service import sweep_forever
+
+        sweep_task = asyncio.create_task(
+            sweep_forever(settings.retention_sweep_interval_hours), name="retention-sweep"
+        )
+        logger.info(
+            "Retention: purging data older than %d days every %gh",
+            settings.retention_days,
+            settings.retention_sweep_interval_hours,
+        )
+    elif settings.retention_days > 0:
+        logger.info(
+            "Retention: %d days, background sweep disabled - run "
+            "scripts/purge_expired.py on a schedule",
+            settings.retention_days,
+        )
+    else:
+        logger.info("Retention: disabled (RETENTION_DAYS=0), data kept indefinitely")
+
     yield
+
+    if sweep_task is not None:
+        sweep_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await sweep_task
     logger.info("SCAMX shutting down")
 
 

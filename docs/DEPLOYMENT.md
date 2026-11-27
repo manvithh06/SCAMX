@@ -133,6 +133,7 @@ Full annotated list in [`.env.example`](../.env.example). The ones that matter:
 | `STORE_RAW_CONTENT` | `false` | `true` persists full message bodies |
 | `STORE_SCREENSHOTS` | `false` | |
 | `RETENTION_DAYS` | `90` | `0` keeps indefinitely |
+| `RETENTION_SWEEP_INTERVAL_HOURS` | `24` | How often the backend purges expired data (also once at startup). `0` disables the in-process sweep |
 
 ### Optional capabilities
 
@@ -210,14 +211,33 @@ in git and datasets are re-downloadable.
 
 ### Retention
 
-`RETENTION_DAYS` records intent; no scheduled reaper ships. Until one does:
+The backend enforces `RETENTION_DAYS` itself: a sweep runs at startup and then
+every `RETENTION_SWEEP_INTERVAL_HOURS`. `/health` reports the last sweep under
+`checks.retention`.
 
-```sql
-DELETE FROM scans WHERE created_at < now() - interval '90 days';
+| Removed once past the window | Kept |
+|---|---|
+| Non-demo scans, with evidence, feedback and indicator links | Demo scans (fictional; managed by `seed_demo.py --clear`) |
+| Indicators no remaining scan references | Indicators other scans still reference — **recounted** |
+| `pending` and `rejected` community reports | `verified` reports (an operator's decision; moderate them to remove) |
+
+Shared indicators are not just kept: their `occurrence_count`, `worst_verdict`
+and first/last-seen are recomputed from the scans that remain, so the graph never
+shows "seen in 3 scans, DANGEROUS" for scans that no longer exist. The same code
+path serves `DELETE /scans/{id}` and the demo seeder.
+
+To run retention from an external scheduler instead, set
+`RETENTION_SWEEP_INTERVAL_HOURS=0` and schedule:
+
+```bash
+python scripts/purge_expired.py --dry-run   # preview counts
+python scripts/purge_expired.py             # apply RETENTION_DAYS
+python scripts/purge_expired.py --days 30   # one-off override
 ```
 
-Evidence and indicator links cascade. Individual scans can be deleted through
-the API or the investigation page.
+Several replicas each running the sweep is safe: deletes are idempotent.
+**Do not** hand-run `DELETE FROM scans …` — it bypasses the indicator
+recount. If one already has, the next sweep removes the orphaned indicators.
 
 ### Updating models
 

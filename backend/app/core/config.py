@@ -58,6 +58,9 @@ class Settings(BaseSettings):
     store_raw_content: bool = False
     store_screenshots: bool = False
     retention_days: int = 90
+    # How often the in-process reaper applies RETENTION_DAYS. 0 disables the
+    # background sweep (e.g. when running scripts/purge_expired.py from cron).
+    retention_sweep_interval_hours: float = 24.0
     fingerprint_salt: str = "change-me-in-production"
 
     # --- Moderation ---

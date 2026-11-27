@@ -66,6 +66,7 @@ export const config: PublicConfig = {
     stores_raw_content: false,
     stores_screenshots: false,
     retention_days: 90,
+    retention_sweep_interval_hours: 24,
     passive_url_analysis_only: true,
     notice: 'Submitted content is analysed locally by this deployment.',
   },

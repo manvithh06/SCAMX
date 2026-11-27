@@ -51,6 +51,7 @@ async def health(db: Session = Depends(get_db)) -> HealthResponse:
 
     ocr_ok, ocr_reason = ocr_status()
     checks["ocr"] = "available" if ocr_ok else (ocr_reason or "unavailable")
+    checks["retention"] = _retention_check(settings)
     checks["llm_explanations"] = (
         f"enabled ({settings.llm_provider})"
         if settings.llm_configured
@@ -67,6 +68,24 @@ async def health(db: Session = Depends(get_db)) -> HealthResponse:
         models={"url_phishing": url_ok, "text_scam": text_ok},
         ocr=ocr_ok,
         checks=checks,
+    )
+
+
+def _retention_check(settings) -> str:  # noqa: ANN001
+    from app.services.retention_service import sweep_state
+
+    if settings.retention_days <= 0:
+        return "disabled - data kept indefinitely"
+    if settings.retention_sweep_interval_hours <= 0:
+        return f"{settings.retention_days} days; background sweep off (run scripts/purge_expired.py)"
+    if sweep_state.last_error:
+        return f"{settings.retention_days} days; last sweep FAILED: {sweep_state.last_error}"
+    last = sweep_state.last
+    if last is None:
+        return f"{settings.retention_days} days; first sweep pending"
+    return (
+        f"{settings.retention_days} days; last sweep {last.ran_at:%Y-%m-%d %H:%M} UTC "
+        f"removed {last.scans_deleted} scans, {last.reports_deleted} reports"
     )
 
 
@@ -153,6 +172,11 @@ async def public_config() -> PublicConfig:
             "stores_raw_content": settings.store_raw_content,
             "stores_screenshots": settings.store_screenshots,
             "retention_days": settings.retention_days,
+            # 0 when no in-process sweep runs; purging then depends on an
+            # external scheduler running scripts/purge_expired.py.
+            "retention_sweep_interval_hours": (
+                settings.retention_sweep_interval_hours if settings.retention_days > 0 else 0
+            ),
             "passive_url_analysis_only": True,
             "notice": (
                 "Submitted content is analysed locally by this deployment. With "

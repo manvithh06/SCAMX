@@ -207,9 +207,11 @@ verification.
 
 ### Data deletion
 
-`DELETE /api/v1/scans/{id}` removes the scan, its evidence and its indicator
-links. Shared indicator nodes are retained while other scans still reference
-them; the demo seeder's `--clear` additionally reaps orphans.
+`DELETE /api/v1/scans/{id}` removes the scan, its evidence, feedback and
+indicator links. Indicators no other scan references are deleted; shared ones
+are kept with their counts and verdict hints recomputed from the remaining
+scans. Expired data is purged automatically — see
+[DEPLOYMENT.md](DEPLOYMENT.md#retention).
 
 ### What the Chrome extension sends
 
