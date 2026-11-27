@@ -260,6 +260,8 @@ class CommunityReport(Base):
     # Coarse abuse control. Hashed, never the raw address.
     reporter_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     moderation_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # When an operator last changed `status`. NULL means never moderated.
+    moderated_at: Mapped[datetime | None] = mapped_column(UTCDateTime, nullable=True)
 
     linked_indicator_id: Mapped[uuid.UUID | None] = mapped_column(
         GUID, ForeignKey("extracted_indicators.id", ondelete="SET NULL"), nullable=True

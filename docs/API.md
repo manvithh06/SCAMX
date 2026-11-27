@@ -19,7 +19,10 @@ OpenAPI schema at `/openapi.json`.
 - **Metrics are measured.** Figures under `/models/status` come from held-out
   test splits recorded at training time.
 - **Community reports are not verdicts.** They record that a user reported
-  something and never alter a scan result.
+  something. Only a report an operator has **verified** (token-gated, see
+  `PATCH /reports/{id}`) is read by the risk engine — as one evidence item
+  capped at 10 points, on scans made afterwards. No existing verdict is ever
+  rewritten.
 
 ## Errors
 
@@ -32,6 +35,7 @@ Every error has the same shape:
 | Code | HTTP | Meaning |
 |---|---|---|
 | `validation_error` | 422 | Request failed schema validation |
+| `unauthorized` | 401 | Missing or wrong `X-Moderation-Token` |
 | `not_found` | 404 | No such resource |
 | `payload_too_large` | 413 | Upload exceeds `MAX_UPLOAD_BYTES` |
 | `unsupported_media_type` | 415 | Declared content type not accepted |
@@ -43,7 +47,7 @@ Every error has the same shape:
 | Bucket | Default | Configure with |
 |---|---|---|
 | Scan endpoints | `30/minute` per client | `RATE_LIMIT_SCAN` |
-| Report creation | `10/minute` per client | — |
+| Report creation | `10/minute` per client | `RATE_LIMIT_REPORT` |
 | Everything else | `120/minute` per client | `RATE_LIMIT_DEFAULT` |
 
 Sliding window, per client address, per bucket — exhausting the scan budget
@@ -73,6 +77,7 @@ never blocks reads.
 | GET | `/intelligence/indicators/{kind}/{value}` | Scans referencing one indicator |
 | POST | `/reports` | Report a suspicious indicator |
 | GET | `/reports` | List community reports |
+| PATCH | `/reports/{id}` | Moderate a report (requires `X-Moderation-Token`) |
 
 ---
 
@@ -364,13 +369,44 @@ Created as `pending`. Resubmitting the same indicator — in any form; values ar
 normalised, so a full URL and a bare domain collapse together — increments
 `report_count` on the original rather than creating a row.
 
-Every response restates:
+Every response carries a `disclaimer` worded for the report's status. For a
+pending report:
 
 > Community reports are unverified user submissions. They do not establish that
 > an indicator is malicious and never change a scan verdict.
 
-Abuse control: 10/minute per client, 50/day, keyed on a salted hash of the
-client address. The raw address is never stored.
+Abuse control: 10/minute per client (`RATE_LIMIT_REPORT`), 50/day, keyed on a
+salted hash of the client address. The raw address is never stored.
+
+---
+
+### `PATCH /reports/{id}`
+
+```bash
+curl -s -X PATCH localhost:8000/api/v1/reports/<id> \
+  -H 'Content-Type: application/json' \
+  -H "X-Moderation-Token: $MODERATION_TOKEN" \
+  -d '{"status":"verified","note":"Matches a known KYC template"}'
+```
+
+`status` is `verified`, `rejected` or `pending` (reversible). `duplicate` is
+assigned by deduplication only and cannot be set by hand. Sets `moderated_at`
+and `moderation_note`.
+
+| Situation | Response |
+|---|---|
+| `MODERATION_TOKEN` unset (the default) | `503 capability_unavailable` — moderation is **off** |
+| Header missing or wrong | `401 unauthorized` (constant-time comparison) |
+| Unknown id | `404 not_found` |
+
+**What verification does.** New scans whose indicators match a verified report
+— the URL itself, its registered domain, a phone number in any formatting, or an
+email address or its domain — receive one `community.verified_report` evidence
+item: `source: community`, `kind: observation`, weight 10, the full cap of the
+`community` family. Further matches are listed at weight 0. Because 10 is below
+the SAFE ceiling (24), a verified report cannot flag an otherwise clean input on
+its own; it corroborates. Pending, rejected and duplicate reports are never
+read.
 
 ---
 

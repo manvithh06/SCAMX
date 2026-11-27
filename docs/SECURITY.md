@@ -191,6 +191,20 @@ control. The raw address is never persisted. `X-Forwarded-For` is honoured for
 rate limiting only — behind an untrusted proxy it is client-controlled, so it is
 used for nothing else.
 
+### Moderation
+
+SCAMX has no user accounts, so report moderation is protected by one shared
+secret, `MODERATION_TOKEN`. With it unset — the default — the moderation
+endpoint returns 503 and nobody can verify anything; an open endpoint would let
+anyone promote their own report into the risk engine. The token is compared in
+constant time. In the web UI the operator types it in; it is kept in
+`sessionStorage` (this tab only, cleared on close) and sent only as the
+`X-Moderation-Token` header, never in a URL, query key or the bundle.
+
+Even a verified report is bounded: one evidence item, capped at 10 of 100
+points, labelled `source: community`, applied only to scans made after
+verification.
+
 ### Data deletion
 
 `DELETE /api/v1/scans/{id}` removes the scan, its evidence and its indicator

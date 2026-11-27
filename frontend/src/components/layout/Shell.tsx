@@ -33,7 +33,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, description: 'Security overview and recent activity' },
   { to: '/scan', label: 'Scanner', icon: ScanLine, description: 'Check a URL, SMS, email or screenshot' },
   { to: '/intelligence', label: 'Intelligence', icon: Network, description: 'Indicator relationship graph' },
-  { to: '/reports', label: 'Reports', icon: FileText, description: 'Scan history, filters and export' },
+  { to: '/reports', label: 'Reports', icon: FileText, description: 'Scan history, export and community reports' },
   { to: '/learn', label: 'Learn', icon: BookOpen, description: 'Scam simulator and safety guidance' },
   { to: '/settings', label: 'Settings', icon: Settings, description: 'Models, privacy and capabilities' },
 ];

@@ -122,6 +122,7 @@ Full annotated list in [`.env.example`](../.env.example). The ones that matter:
 | `SCAMX_ENV` | `development` | `production` enables host checking and disables dev schema auto-create |
 | `DATABASE_URL` | `sqlite:///./scamx.db` | Relative SQLite paths resolve against the repo root |
 | `RATE_LIMIT_SCAN` | `30/minute` | Per client, per bucket |
+| `RATE_LIMIT_REPORT` | `10/minute` | Community report submissions per client |
 | `MAX_UPLOAD_BYTES` | `5242880` | Keep nginx's `client_max_body_size` above it |
 | `MAX_TEXT_LENGTH` | `20000` | Characters per text scan |
 
@@ -142,6 +143,7 @@ Full annotated list in [`.env.example`](../.env.example). The ones that matter:
 | `ML_ARTIFACTS_DIR` | `./ml/artifacts` | Missing models → heuristic-only scans |
 | `LLM_PROVIDER` | `none` | Deterministic explanations (the default, fully featured) |
 | `LLM_API_KEY` | — | Required for the LLM path. **Never** reaches the frontend bundle |
+| `MODERATION_TOKEN` | — | Report moderation is **disabled**; every report stays pending. Set a long random value to enable it (`python -c "import secrets; print(secrets.token_urlsafe(32))"`) |
 
 **Nothing breaks when an optional capability is absent.** Each degrades a
 feature, reports why through `/health` and `/config/public`, and the UI shows the

@@ -12,6 +12,7 @@ import type {
   GraphResponse,
   HealthResponse,
   IndicatorNeighbourhood,
+  ModerationStatus,
   ModelStatusResponse,
   Page,
   PublicConfig,
@@ -177,4 +178,15 @@ export const api = {
     });
     return request<Page<CommunityReport>>(`/reports?${query.toString()}`);
   },
+
+  /**
+   * The token is supplied per call by the operator and sent only as a header.
+   * It is never part of the bundle, the URL, or any persisted query key.
+   */
+  moderateReport: (id: string, status: ModerationStatus, token: string, note?: string) =>
+    request<CommunityReport>(`/reports/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, note: note?.trim() || null }),
+      headers: { 'X-Moderation-Token': token },
+    }),
 };

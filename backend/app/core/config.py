@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     # --- Rate limiting ---
     rate_limit_scan: str = "30/minute"
     rate_limit_default: str = "120/minute"
+    rate_limit_report: str = "10/minute"
 
     # --- Limits ---
     max_upload_bytes: int = 5 * 1024 * 1024
@@ -58,6 +59,12 @@ class Settings(BaseSettings):
     store_screenshots: bool = False
     retention_days: int = 90
     fingerprint_salt: str = "change-me-in-production"
+
+    # --- Moderation ---
+    # Shared secret for changing community-report status. Empty (the default)
+    # disables moderation entirely: SCAMX has no user accounts, so an open
+    # moderation endpoint would let anyone mark an indicator "verified".
+    moderation_token: str = ""
 
     # --- OCR ---
     tessdata_prefix: str = "./backend/data/tessdata"
@@ -101,6 +108,10 @@ class Settings(BaseSettings):
     def llm_configured(self) -> bool:
         """True only when a provider *and* a key are present."""
         return self.llm_provider != "none" and bool(self.llm_api_key.strip())
+
+    @property
+    def moderation_enabled(self) -> bool:
+        return bool(self.moderation_token.strip())
 
     @property
     def is_sqlite(self) -> bool:

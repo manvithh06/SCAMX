@@ -147,6 +147,7 @@ async def public_config() -> PublicConfig:
             "text_model": registry.get(TEXT_MODEL_KIND).available,
             "ocr": ocr_ok,
             "llm_explanations": settings.llm_configured,
+            "moderation": settings.moderation_enabled,
         },
         privacy={
             "stores_raw_content": settings.store_raw_content,

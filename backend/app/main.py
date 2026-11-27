@@ -38,7 +38,9 @@ emails and screenshot-based scams.
 * **Metrics are measured.** Figures under `/models/status` come from held-out
   test splits recorded at training time. Nothing is estimated or illustrative.
 * **Community reports are not verdicts.** They record that a user reported
-  something, and never alter a scan result.
+  something. Only a report an operator has VERIFIED (via the token-gated
+  moderation endpoint) is read by the risk engine, as one capped evidence item
+  on scans made afterwards. Existing verdicts are never rewritten.
 """
 
 
@@ -120,8 +122,8 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-        allow_headers=["Content-Type", "Accept"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Accept", "X-Moderation-Token"],
         max_age=600,
     )
 

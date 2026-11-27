@@ -24,7 +24,7 @@ The 15 gates from the project brief.
 | 9 | Graph reflects stored evidence | ✅ | Every node and edge is a DB row; `test_every_edge_declares_a_relationship_and_an_explanation` |
 | 10 | Dashboard loads real backend data | ✅ | Aggregates only this deployment's scans; demo rows excluded and counted separately |
 | 11 | Missing LLM credentials do not break the app | ✅ | `LLM_PROVIDER=none` is the **default**; deterministic explainer is the reference path |
-| 12 | Tests run | ✅ | 175 backend + 48 frontend + 12 extension = **235 passing** |
+| 12 | Tests run | ✅ | 188 backend + 53 frontend + 12 extension = **253 passing** |
 | 13 | Docker Compose starts the services | ✅ | Full stack verified on PostgreSQL — see [DEPLOYMENT.md](docs/DEPLOYMENT.md#verified) |
 | 14 | README setup instructions accurate | ✅ | Followed from a clean clone |
 | 15 | No fake stats or invented accuracy | ✅ | All metrics read from training metadata; untrained → `metrics: null` and "not trained" in the UI |
@@ -158,11 +158,25 @@ Indicator, category, timestamp, verification status, duplicate grouping,
 optional context.
 
 - ✅ **Unverified reports never establish maliciousness** — asserted by
-  `test_report_does_not_affect_a_scan_verdict`
-- ✅ Moderation states, normalised dedupe, per-client rate and daily caps,
-  salted reporter hash
-- ◐ **No moderation UI.** States and the API exist; promoting a report to
-  `verified` is a database operation today
+  `test_report_does_not_affect_a_scan_verdict` and
+  `test_pending_and_rejected_reports_never_reach_a_scan`
+- ✅ Moderation states, normalised dedupe, per-client rate (`RATE_LIMIT_REPORT`)
+  and daily caps, salted reporter hash
+- ✅ **Report from the UI** — every domain/URL/email/phone indicator on an
+  investigation has a Report action with category and reviewer note
+- ✅ **Community reports tab** on `/reports` (`?tab=community`): status filter,
+  pagination, status-specific disclaimer on every report
+- ✅ **Operator moderation** — `PATCH /reports/{id}` gated by `MODERATION_TOKEN`
+  (unset = disabled, 503; wrong token = 401, constant-time compare); verify /
+  reject / return-to-pending with an operator note and `moderated_at`.
+  Migration `b3c19e4a7d21` adds the column
+- ✅ **Verified reports feed the risk engine, bounded** — one
+  `community.verified_report` observation, capped at 10 (< SAFE ceiling 24, so
+  it corroborates but cannot flag alone), matched on URL, registered domain,
+  normalised phone, or email/email domain; future scans only, never rewriting
+  history. 13 backend + 5 frontend tests
+- ✅ Verified live: a lookalike banking URL went SUSPICIOUS 52 → DANGEROUS 62
+  after its domain report was verified; no/wrong token → 401
 
 ### 12 · Risk engine ✅
 
@@ -175,13 +189,14 @@ optional context.
 | Score and confidence kept distinct | ✅ |
 | Structured evidence, not just a number | ✅ |
 | Tests for contradictory signals and false positives | ✅ conflict gate tested from both directions |
-| Verified threat intelligence | ○ none configured — so none is claimed anywhere |
+| Verified threat intelligence | ◐ operator-verified community reports only (capped at 10, labelled `source: community`); no external feed is configured, so none is claimed |
 
 ---
 
 ## Backend API ✅
 
 All 14 specified endpoints, plus `/scans/email/file`, `/scans/{id}` DELETE,
+`/reports/{id}` PATCH (moderation),
 `/scans/{id}/feedback` and `/intelligence/indicators/{kind}/{value}`.
 
 Schemas, pagination, input limits, CORS, rate limiting, safe file handling,
@@ -254,7 +269,6 @@ Collected here so nothing has to be inferred from a ◐.
 | No Hindi/Kannada evaluation | No training or test data | Add per-language cue sets and a labelled test set |
 | No DNS / WHOIS / certificate enrichment | Needs a safe sandboxed fetcher | Build one with strict SSRF controls, or use a vetted API |
 | No redirect following | Same | Sandboxed fetcher with a hop limit |
-| No moderation UI | Prioritised after the MVP, as the brief directs | Admin view over the existing report states |
 | `model_versions` unused | Metrics come from artifact metadata | Write a row per training run |
 | No retention reaper | Configurable, not automated | A scheduled job honouring `RETENTION_DAYS` |
 | No authentication | Single-tenant by design | Add an auth layer before any multi-user exposure |

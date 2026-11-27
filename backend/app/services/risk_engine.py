@@ -92,6 +92,8 @@ FAMILY_CAPS: dict[str, float] = {
     "email_sender_authenticity": 40.0,
     "email_link_deception": 30.0,
     "email_attachment": 25.0,
+    # Operator-VERIFIED community reports only (see community_service). Below
+    # SAFE_MAX, so a verified report corroborates but cannot flag alone.
     "community": 10.0,
     # Benign families (negative weights); caps act as floors.
     "benign_allowlist": 60.0,

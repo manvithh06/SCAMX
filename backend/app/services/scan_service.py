@@ -42,6 +42,7 @@ from app.db.models import (
     Verdict,
 )
 from app.services import indicator_service
+from app.services.community_service import verified_report_evidence
 from app.services.explainer import Explanation, explain
 from app.services.ml_registry import get_registry
 from app.services.risk_engine import (
@@ -191,6 +192,13 @@ async def scan_url(
         return ScanOutcome(scan, assessment, explanation, scan.analysis_detail or {})
 
     evidence = build_url_evidence(features, dna)
+    evidence.extend(
+        verified_report_evidence(
+            db,
+            urls=(raw_url,),
+            domains=(features.registered_domain,) if features.registered_domain else (),
+        )
+    )
 
     registry = get_registry()
     probability, loaded = registry.predict_url(features.to_vector())
@@ -294,7 +302,9 @@ async def scan_sms(db: Session, text: str, *, is_demo: bool = False) -> ScanOutc
     started = time.perf_counter()
     content = (text or "").strip()
     result = scan_text_content(content, scan_label="message")
-    assessment, probability = _assess_text(result, content)
+    assessment, probability = _assess_text(
+        result, content, _community_evidence(db, result)
+    )
 
     extracted = result.extracted
     brands = _brands_from_urls(result)
@@ -364,6 +374,24 @@ def _brands_from_urls(result: TextScanResult) -> tuple[tuple[str, float], ...]:
         for match in dna.brand_matches[:2]:
             found[match.brand] = max(found.get(match.brand, 0.0), match.similarity)
     return tuple(found.items())
+
+
+def _community_evidence(
+    db: Session,
+    result: TextScanResult,
+    *,
+    extra_emails: tuple[str, ...] = (),
+    exclude_urls: frozenset[str] = frozenset(),
+) -> list[Evidence]:
+    """Verified-report evidence for the indicators extracted from a text."""
+    ex = result.extracted
+    return verified_report_evidence(
+        db,
+        urls=[u for u in ex.urls if u not in exclude_urls],
+        domains=ex.domains,
+        phones=ex.phones,
+        emails=tuple(ex.emails) + extra_emails,
+    )
 
 
 def _assess_text(
@@ -578,6 +606,19 @@ async def scan_email(
     body_for_analysis = f"{email.subject}\n\n{email.text_body}".strip()
     result = scan_text_content(body_for_analysis, scan_label="email")
     header_evidence = build_email_evidence(email)
+    header_evidence.extend(
+        verified_report_evidence(
+            db,
+            urls=[
+                u
+                for u in dict.fromkeys(list(result.extracted.urls) + list(email.body_urls))
+                if u not in {shown for shown, _ in email.link_text_mismatches}
+            ],
+            phones=result.extracted.phones,
+            emails=tuple(e for e in (email.from_address, email.reply_to) if e)
+            + tuple(result.extracted.emails),
+        )
+    )
     assessment, probability = _assess_text(result, body_for_analysis, header_evidence)
 
     if not email.from_address:
@@ -745,6 +786,7 @@ async def scan_screenshot(
             )
         )
 
+    ocr_evidence.extend(_community_evidence(db, result))
     assessment, probability = _assess_text(result, text, ocr_evidence)
     if confirmed_text is None:
         assessment.limitations.append(

@@ -1,7 +1,7 @@
 /** TanStack Query bindings for the SCAMX API. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '@/lib/api';
-import type { ScanDetail } from '@/types/api';
+import type { ModerationStatus, ScanDetail } from '@/types/api';
 
 export const queryKeys = {
   health: ['health'] as const,
@@ -131,6 +131,27 @@ export function useCreateReport() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: api.createReport,
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ['reports'] });
+      void client.invalidateQueries({ queryKey: ['analytics'] });
+    },
+  });
+}
+
+export function useModerateReport() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      status,
+      token,
+      note,
+    }: {
+      id: string;
+      status: ModerationStatus;
+      token: string;
+      note?: string;
+    }) => api.moderateReport(id, status, token, note),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ['reports'] });
       void client.invalidateQueries({ queryKey: ['analytics'] });

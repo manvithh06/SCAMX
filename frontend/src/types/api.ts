@@ -268,7 +268,14 @@ export interface PublicConfig {
   scan_types: string[];
   scam_categories: ScamCategoryInfo[];
   limits: { max_upload_bytes: number; max_text_length: number };
-  capabilities: { url_model: boolean; text_model: boolean; ocr: boolean; llm_explanations: boolean };
+  capabilities: {
+    url_model: boolean;
+    text_model: boolean;
+    ocr: boolean;
+    llm_explanations: boolean;
+    /** True when the backend has MODERATION_TOKEN set. The token itself is never sent. */
+    moderation: boolean;
+  };
   privacy: {
     stores_raw_content: boolean;
     stores_screenshots: boolean;
@@ -302,8 +309,15 @@ export interface CommunityReport {
   status: 'pending' | 'verified' | 'rejected' | 'duplicate';
   report_count: number;
   duplicate_of_id: string | null;
+  moderated_at: string | null;
+  moderation_note: string | null;
+  /** Worded by the backend for this report's status. Always display it. */
   disclaimer: string;
 }
+
+export type ReportStatus = CommunityReport['status'];
+export type ModerationStatus = Exclude<ReportStatus, 'duplicate'>;
+export type ReportableKind = 'domain' | 'url' | 'email_address' | 'phone_number';
 
 // --- Errors ---
 export interface ApiErrorBody {

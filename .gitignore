@@ -22,6 +22,10 @@ dist-ssr/
 
 # Databases
 *.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.tsbuildinfo
 *.sqlite
 *.sqlite3
 

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { isReportable, ReportIndicatorForm } from '@/components/report/CommunityReports';
 import { DetailRow, EvidenceList } from '@/components/report/EvidenceCard';
 import { ThreatVerdict } from '@/components/report/Verdict';
 import { ApiErrorNotice } from '@/components/ui/ApiErrorNotice';
@@ -268,6 +269,7 @@ function ScanMetadata({ scan }: { scan: ScanDetail }) {
 }
 
 function IndicatorPanel({ scan }: { scan: ScanDetail }) {
+  const [reporting, setReporting] = useState<string | null>(null);
   return (
     <Card>
       <CardHeader
@@ -299,10 +301,29 @@ function IndicatorPanel({ scan }: { scan: ScanDetail }) {
             <UntrustedText as="p" mono className="mt-1.5 text-slate-200">
               {indicator.display_value ?? indicator.value}
             </UntrustedText>
-            {indicator.occurrence_count > 1 && (
-              <p className="mt-1.5 text-2xs text-slate-500">
-                Seen in {indicator.occurrence_count} scans
+            <div className="mt-1.5 flex items-center justify-between gap-2">
+              <p className="text-2xs text-slate-500">
+                {indicator.occurrence_count > 1 ? `Seen in ${indicator.occurrence_count} scans` : ''}
               </p>
+              {isReportable(indicator.kind) && reporting !== indicator.id && (
+                <button
+                  type="button"
+                  onClick={() => setReporting(indicator.id)}
+                  className="inline-flex items-center gap-1 text-2xs text-slate-400 transition-colors hover:text-brand-300"
+                  aria-label={`Report this ${indicator.kind.replace(/_/g, ' ')}`}
+                >
+                  <Flag className="h-3 w-3" />
+                  Report
+                </button>
+              )}
+            </div>
+            {isReportable(indicator.kind) && reporting === indicator.id && (
+              <ReportIndicatorForm
+                kind={indicator.kind}
+                value={indicator.value}
+                suggestedCategory={scan.scam_category}
+                onDone={() => setReporting(null)}
+              />
             )}
           </li>
         ))}

@@ -55,7 +55,13 @@ export const config: PublicConfig = {
     },
   ],
   limits: { max_upload_bytes: 5_242_880, max_text_length: 20_000 },
-  capabilities: { url_model: true, text_model: true, ocr: true, llm_explanations: false },
+  capabilities: {
+    url_model: true,
+    text_model: true,
+    ocr: true,
+    llm_explanations: false,
+    moderation: false,
+  },
   privacy: {
     stores_raw_content: false,
     stores_screenshots: false,

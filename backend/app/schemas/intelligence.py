@@ -105,11 +105,17 @@ class ReportOut(BaseModel):
     status: Literal["pending", "verified", "rejected", "duplicate"]
     report_count: int
     duplicate_of_id: uuid.UUID | None = None
-    # Restated on every response so no client can mistake a report for a verdict.
-    disclaimer: str = (
-        "Community reports are unverified user submissions. They do not establish "
-        "that an indicator is malicious and never change a scan verdict."
-    )
+    moderated_at: datetime | None = None
+    moderation_note: str | None = None
+    # Restated on every response, worded for the report's status, so no client
+    # can mistake a report for a verdict.
+    disclaimer: str
+
+
+class ReportModerateRequest(BaseModel):
+    # DUPLICATE is assigned by deduplication, never by hand.
+    status: Literal["pending", "verified", "rejected"]
+    note: str | None = Field(default=None, max_length=1000)
 
 
 class ModelStatus(BaseModel):

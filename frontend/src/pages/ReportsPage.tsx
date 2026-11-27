@@ -1,11 +1,14 @@
 /**
- * Scan history with filters, search and export.
+ * Reports: scan history (filters, search, export) and the community report
+ * queue with operator moderation.
  *
  * Export builds the file client-side from data already fetched, so no extra
  * endpoint is needed and nothing leaves the browser.
  */
-import { Download, Filter, Search, X } from 'lucide-react';
+import { Download, Filter, History, Search, Users, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { CommunityReportsPanel } from '@/components/report/CommunityReports';
 import { ScanHistoryTable } from '@/components/report/ScanHistoryTable';
 import { ApiErrorNotice } from '@/components/ui/ApiErrorNotice';
 import {
@@ -24,7 +27,47 @@ const PAGE_SIZE = 25;
 const VERDICTS = ['DANGEROUS', 'SUSPICIOUS', 'SAFE', 'INSUFFICIENT_EVIDENCE'] as const;
 const TYPES = ['url', 'sms', 'email', 'screenshot', 'website'] as const;
 
+const TABS = [
+  { id: 'scans', label: 'Scan history', icon: History },
+  { id: 'community', label: 'Community reports', icon: Users },
+] as const;
+type TabId = (typeof TABS)[number]['id'];
+
 export function ReportsPage() {
+  const [params, setParams] = useSearchParams();
+  const tab: TabId = params.get('tab') === 'community' ? 'community' : 'scans';
+
+  return (
+    <div className="space-y-5">
+      <div role="tablist" aria-label="Report views" className="flex gap-1 border-b border-hairline">
+        {TABS.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            role="tab"
+            id={`tab-${id}`}
+            aria-selected={tab === id}
+            aria-controls={`panel-${id}`}
+            onClick={() => setParams(id === 'scans' ? {} : { tab: id }, { replace: true })}
+            className={[
+              '-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2 text-xs font-medium transition-colors',
+              tab === id
+                ? 'border-brand-400 text-slate-100'
+                : 'border-transparent text-slate-400 hover:text-slate-200',
+            ].join(' ')}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            {label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {tab === 'community' ? <CommunityReportsPanel /> : <ScanHistoryView />}
+      </div>
+    </div>
+  );
+}
+
+function ScanHistoryView() {
   const [search, setSearch] = useState('');
   const [verdict, setVerdict] = useState<string>('');
   const [scanType, setScanType] = useState<string>('');

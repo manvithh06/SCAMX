@@ -114,9 +114,10 @@ class RateLimit:
         @router.post("/url", dependencies=[Depends(scan_limit)])
     """
 
-    def __init__(self, bucket: str, spec: str) -> None:
+    def __init__(self, bucket: str, spec: str, reason: str) -> None:
         self.bucket = bucket
         self.spec = spec
+        self.reason = reason
         self.limit, self.window = parse_rate(spec)
 
     async def __call__(self, request: Request) -> None:
@@ -135,14 +136,23 @@ class RateLimit:
                 status_code = 429
 
             raise RateLimited(
-                f"Rate limit exceeded ({self.spec}). Scan endpoints are limited "
-                "to protect the CPU shared by OCR and model inference. Retry in "
+                f"Rate limit exceeded ({self.spec}). {self.reason} Retry in "
                 f"{retry_after}s.",
                 details={"limit": self.spec, "retry_after_seconds": retry_after},
             )
 
 
 _settings = get_settings()
-scan_limit = RateLimit("scan", _settings.rate_limit_scan)
-report_limit = RateLimit("report", "10/minute")
-default_limit = RateLimit("default", _settings.rate_limit_default)
+scan_limit = RateLimit(
+    "scan",
+    _settings.rate_limit_scan,
+    "Scan endpoints are limited to protect the CPU shared by OCR and model inference.",
+)
+report_limit = RateLimit(
+    "report",
+    _settings.rate_limit_report,
+    "Report submission is limited so one source cannot flood the moderation queue.",
+)
+default_limit = RateLimit(
+    "default", _settings.rate_limit_default, "This endpoint is rate limited."
+)

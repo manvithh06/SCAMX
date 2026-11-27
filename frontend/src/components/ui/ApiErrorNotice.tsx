@@ -25,11 +25,11 @@ export function ApiErrorNotice({
       : code === 'rate_limited'
         ? {
             icon: Clock,
-            title: 'Too many scans just now',
+            title: 'Too many requests just now',
             hint:
               typeof (api?.details as { retry_after_seconds?: number })?.retry_after_seconds === 'number'
-                ? `Scan endpoints are rate limited. Retry in about ${(api?.details as { retry_after_seconds: number }).retry_after_seconds}s.`
-                : 'Scan endpoints are rate limited to protect shared CPU. Retry shortly.',
+                ? `This endpoint is rate limited. Retry in about ${(api?.details as { retry_after_seconds: number }).retry_after_seconds}s.`
+                : 'This endpoint is rate limited to protect shared resources. Retry shortly.',
           }
         : {
             icon: AlertTriangle,

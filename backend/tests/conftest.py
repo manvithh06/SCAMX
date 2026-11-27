@@ -25,6 +25,7 @@ os.environ["LLM_API_KEY"] = ""
 # own dedicated test.
 os.environ["RATE_LIMIT_SCAN"] = "10000/minute"
 os.environ["RATE_LIMIT_DEFAULT"] = "10000/minute"
+os.environ["RATE_LIMIT_REPORT"] = "10000/minute"
 
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402

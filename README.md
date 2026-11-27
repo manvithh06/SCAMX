@@ -86,7 +86,7 @@ there is one entry point and no CORS. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.m
 | **Risk engine** | Documented, testable scoring with family caps and corroboration gates |
 | **Intelligence graph** | Indicators linked by evidence-typed edges, every one explained in words |
 | **Scam simulator** | Six-stage walkthroughs of how three major scams actually work |
-| **Community reports** | Moderated, deduplicated, and never able to change a verdict |
+| **Community reports** | Report any indicator from an investigation; deduplicated, token-gated operator moderation, and only verified reports count — capped at 10 points |
 | **Chrome extension** | Optional "before you click" warning, off by default |
 
 ---
@@ -280,7 +280,9 @@ no tool — people act on the reassurance.
   has been measured and none is claimed.
 - **The rate limiter is per-process.** Behind multiple replicas it limits per
   replica; use the proxy's rate limiting instead.
-- **Community reports are unverified** and never influence a verdict.
+- **Community reports are unverified until an operator verifies them**, and
+  moderation is off unless `MODERATION_TOKEN` is set. A verified report adds at
+  most 10 points to future scans and never rewrites an existing verdict.
 
 ---
 

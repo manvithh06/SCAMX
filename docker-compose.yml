@@ -51,6 +51,9 @@ services:
       RETENTION_DAYS: ${RETENTION_DAYS:-90}
       MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-5242880}
       RATE_LIMIT_SCAN: ${RATE_LIMIT_SCAN:-30/minute}
+      RATE_LIMIT_REPORT: ${RATE_LIMIT_REPORT:-10/minute}
+      # Empty disables community-report moderation (the safe default).
+      MODERATION_TOKEN: ${MODERATION_TOKEN:-}
       ML_ARTIFACTS_DIR: /app/ml/artifacts
       OCR_ENABLED: ${OCR_ENABLED:-true}
       # Optional. Leave unset to use the deterministic explainer.

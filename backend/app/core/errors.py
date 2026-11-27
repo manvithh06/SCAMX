@@ -38,6 +38,18 @@ class NotFoundError(ScamxError):
     message = "The requested resource does not exist."
 
 
+class AuthenticationError(ScamxError):
+    code = "unauthorized"
+    status_code = status.HTTP_401_UNAUTHORIZED
+    message = "A valid credential is required for this operation."
+
+
+class ConflictError(ScamxError):
+    code = "conflict"
+    status_code = status.HTTP_409_CONFLICT
+    message = "The request conflicts with the current state of the resource."
+
+
 class PayloadTooLargeError(ScamxError):
     code = "payload_too_large"
     status_code = status.HTTP_413_REQUEST_ENTITY_TOO_LARGE
@@ -90,6 +102,7 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         code = {
+            401: "unauthorized",
             404: "not_found",
             405: "method_not_allowed",
             413: "payload_too_large",
