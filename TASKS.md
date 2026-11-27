@@ -15,7 +15,7 @@ The 15 gates from the project brief.
 |---|---|---|---|
 | 1 | Frontend starts | ✅ | Vite serves on :5173; `/api` proxy reaches the backend; production build succeeds |
 | 2 | Backend starts | ✅ | `devserver.sh start` → health reports both models loaded, OCR available |
-| 3 | Migrations apply | ✅ | `upgrade head` → 9 tables / 25 indexes; `downgrade base` → clean; re-upgrade → 9 tables. Also verified on PostgreSQL in Docker |
+| 3 | Migrations apply | ✅ | `upgrade head` → 9 tables / 25 indexes; `downgrade base` → clean; re-upgrade → 9 tables. Also verified on PostgreSQL in Docker. Second migration `b3c19e4a7d21` verified up → down → up with `alembic check` reporting no drift on SQLite **and** PostgreSQL 16; moderation, retention, timeline and model history exercised live against PostgreSQL |
 | 4 | URL gets a grounded verdict | ✅ | `DANGEROUS 91`, 5 evidence items, each with code/kind/source/weight |
 | 5 | SMS and email return structured evidence | ✅ | SMS 10 evidence + 5 indicators; email surfaces 4 independent header findings |
 | 6 | OCR extracts from a test screenshot | ✅ | 95.25% mean confidence, URL preserved intact; works in-container too |
