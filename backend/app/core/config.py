@@ -94,6 +94,23 @@ class Settings(BaseSettings):
     def is_sqlite(self) -> bool:
         return self.database_url.startswith("sqlite")
 
+    @property
+    def resolved_database_url(self) -> str:
+        """DATABASE_URL with any relative SQLite path anchored to the repo root.
+
+        Without this, `sqlite:///./scamx.db` means a different file depending on
+        the working directory: the app started from the repo root and Alembic run
+        from `backend/` would silently use two separate databases.
+        """
+        url = self.database_url
+        prefix = "sqlite:///"
+        if not url.startswith(prefix):
+            return url
+        path = url[len(prefix) :]
+        if path.startswith("/") or path == ":memory:" or not path:
+            return url
+        return f"{prefix}{(REPO_ROOT / path).resolve()}"
+
 
 @lru_cache
 def get_settings() -> Settings:

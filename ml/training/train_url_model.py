@@ -288,6 +288,14 @@ def main(argv: list[str] | None = None) -> int:
         "name": f"url-{args.model}",
         "version": MODEL_VERSION,
         "algorithm": type(model.named_steps["clf"]).__name__,
+        "predicts": (
+            "P(URL structure resembles known-malicious URLs). Structural only - "
+            "the page was never fetched."
+        ),
+        "does_not_predict": (
+            "Whether the destination page is currently malicious, or what it "
+            "contains. See docs/MODELS.md."
+        ),
         "feature_schema_version": FEATURE_SCHEMA_VERSION,
         "feature_names": list(FEATURE_NAMES),
         "trained_at": datetime.now(timezone.utc).isoformat(),

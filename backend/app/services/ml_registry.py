@@ -51,6 +51,19 @@ class LoadedModel:
         except (TypeError, ValueError):
             return 0.5
 
+    def metric(self, name: str) -> float | None:
+        """A measured test-split metric, or None when not recorded.
+
+        Used to quote the model's real precision/recall in user-facing
+        explanations instead of hardcoding a figure that a retrain would
+        silently invalidate.
+        """
+        value = (self.metadata.get("metrics") or {}).get(name)
+        try:
+            return float(value) if value is not None else None
+        except (TypeError, ValueError):
+            return None
+
 
 class ModelRegistry:
     """Thread-safe lazy loader for the trained artifacts."""

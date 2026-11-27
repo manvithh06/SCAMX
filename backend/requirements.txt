@@ -29,5 +29,3 @@ Pillow==11.1.0
 # --- HTTP (optional LLM provider + safe fetch) ---
 httpx==0.28.1
 
-# --- Rate limiting ---
-slowapi==0.1.9

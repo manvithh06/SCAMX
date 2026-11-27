@@ -66,6 +66,10 @@ SUSPICIOUS_KEYWORDS: tuple[str, ...] = (
 _SUSPICIOUS_CHARS = set("@!$^*()+={}[]|\\<>\"'`~")
 
 _HEX_RUN = re.compile(r"[0-9a-f]{12,}", re.IGNORECASE)
+# A syntactically valid hostname: dot-separated labels of letters, digits,
+# hyphens and underscores (underscores appear in real-world hosts), each 1-63
+# characters. Punycode labels (`xn--...`) match this too.
+_VALID_HOST = re.compile(r"^(?!-)[a-z0-9_-]{1,63}(?<!-)(\.(?!-)[a-z0-9_-]{1,63}(?<!-))*$")
 _TOKEN_SPLIT = re.compile(r"[^a-z0-9]+")
 
 
@@ -195,6 +199,25 @@ def normalize_url(raw: str) -> str:
     return candidate
 
 
+def _is_valid_host(host: str) -> bool:
+    """Whether `host` is a plausible hostname or IP literal.
+
+    Needed because prepending a scheme makes `urlsplit` accept almost anything:
+    "not a url at all" becomes `http://not a url at all` and yields a "hostname"
+    containing spaces. Without this check such input is reported as a
+    successfully parsed URL instead of INSUFFICIENT_EVIDENCE.
+    """
+    if not host or len(host) > 253:
+        return False
+    if _is_ip_host(host):
+        return True
+    if not _VALID_HOST.match(host):
+        return False
+    # Require a dot, so a bare word is not accepted as a destination. `localhost`
+    # is the one conventional exception.
+    return "." in host or host == "localhost"
+
+
 def _is_ip_host(host: str) -> bool:
     bare = host.strip("[]")
     try:
@@ -226,8 +249,9 @@ def extract_features(raw_url: str) -> UrlFeatures:
         f.parse_ok = False
         return f
 
-    if not host:
+    if not _is_valid_host(host):
         f.parse_ok = False
+        f.host = host
         return f
 
     ext = _EXTRACT(host)

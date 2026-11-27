@@ -17,16 +17,16 @@ from pathlib import Path
 
 _DATA_DIR = Path(__file__).parent / "data"
 
-# Unicode characters that render近-identically to ASCII in common fonts. Used to
+# Unicode characters that render near-identically to ASCII in common fonts. Used
 # fold a hostname down to its visual skeleton before comparing against brands.
 HOMOGLYPH_MAP: dict[str, str] = {
     # Cyrillic
     "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "у": "y", "х": "x",
-    "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "ԁ": "d", "ɡ": "g", "ν": "v",
+    "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "ԁ": "d", "ѵ": "v",
     "м": "m", "т": "t", "в": "b", "к": "k", "н": "h",
     # Greek
     "ο": "o", "α": "a", "ε": "e", "ι": "i", "κ": "k", "ρ": "p", "τ": "t",
-    "υ": "u", "χ": "x", "ν": "v", "μ": "m", "ѵ": "v",
+    "υ": "u", "χ": "x", "ν": "v", "μ": "m", "ɡ": "g",
     # Latin lookalikes / fullwidth
     "ı": "i", "ɩ": "l", "ʟ": "l", "ɑ": "a", "ɛ": "e", "ᴏ": "o", "ѡ": "w",
     "０": "0", "１": "1", "ａ": "a", "ｂ": "b", "ｃ": "c", "ｏ": "o",

@@ -17,7 +17,7 @@ if settings.is_sqlite:
     _connect_args["check_same_thread"] = False
 
 engine: Engine = create_engine(
-    settings.database_url,
+    settings.resolved_database_url,
     connect_args=_connect_args,
     pool_pre_ping=True,
     future=True,

@@ -75,11 +75,19 @@ FAMILY_CAPS: dict[str, float] = {
     "text_social_engineering": 45.0,
     "text_credential": 35.0,
     "scam_category": 30.0,
-    "email_authenticity": 35.0,
+    # Email evidence is split into three families because they are genuinely
+    # independent: a forged sender identity, a deceptive link, and a dangerous
+    # attachment are three separate facts, not three views of one. Collapsing
+    # them into a single capped family under-counts an email that does all
+    # three - which is exactly what a real phishing email does.
+    "email_sender_authenticity": 40.0,
+    "email_link_deception": 30.0,
+    "email_attachment": 25.0,
     "community": 10.0,
     # Benign families (negative weights); caps act as floors.
     "benign_allowlist": 60.0,
     "benign_text": 30.0,
+    "benign_email": 20.0,
     "benign_structure": 20.0,
 }
 
@@ -148,14 +156,44 @@ class RiskAssessment:
 
 
 def model_evidence_for_url(
-    probability: float, threshold: float, model_name: str
+    probability: float,
+    threshold: float,
+    model_name: str,
+    precision: float | None = None,
+    recall: float | None = None,
 ) -> Evidence:
     """Convert a URL model probability into a capped, honest Evidence item.
 
     Above the tuned threshold the weight ramps from 12 up to MODEL_CAP; below it
     the model argues mildly *for* safety. The ramp is deliberately sub-linear in
     confidence because the model's probabilities are uncalibrated.
+
+    `precision` and `recall` come from the artifact's own training metadata and
+    are quoted back to the user. They are parameters rather than literals so the
+    explanation cannot drift out of sync with the shipped model on a retrain -
+    stating a stale accuracy figure would be exactly the kind of unsupported
+    claim this engine exists to prevent.
     """
+    precision_text = (
+        f"At this threshold its measured precision on held-out data is "
+        f"{precision:.0%}, so this signal needs corroboration before it is "
+        f"treated as conclusive."
+        if precision is not None
+        else (
+            "Its measured precision is recorded in /api/v1/models/status; this "
+            "signal needs corroboration before it is treated as conclusive."
+        )
+    )
+    miss_text = (
+        f"The model misses roughly {1 - recall:.0%} of malicious URLs in testing, "
+        "so this is weak reassurance rather than an all-clear."
+        if recall is not None
+        else (
+            "The model misses a substantial share of malicious URLs in testing, "
+            "so this is weak reassurance rather than an all-clear."
+        )
+    )
+
     if probability >= threshold:
         span = max(1e-6, 1.0 - threshold)
         weight = 12.0 + (MODEL_CAP - 12.0) * min(1.0, (probability - threshold) / span)
@@ -166,9 +204,7 @@ def model_evidence_for_url(
                 f"The trained URL classifier scored this {probability:.0%} on its "
                 f"malicious-structure scale, above its {threshold:.0%} flagging "
                 "threshold. The model judges only the shape of the URL string; it "
-                "has not visited the site. At this threshold its measured "
-                "precision on held-out data is about 82%, so this signal needs "
-                "corroboration before it is treated as conclusive."
+                f"has not visited the site. {precision_text}"
             ),
             severity=Severity.MEDIUM if probability < 0.85 else Severity.HIGH,
             weight=round(weight, 2),
@@ -184,9 +220,7 @@ def model_evidence_for_url(
         label="Machine-learning model does not flag this URL's structure",
         detail=(
             f"The trained URL classifier scored this {probability:.0%}, below its "
-            f"{threshold:.0%} flagging threshold. The model misses roughly 31% of "
-            "malicious URLs in testing, so this is weak reassurance rather than "
-            "an all-clear."
+            f"{threshold:.0%} flagging threshold. {miss_text}"
         ),
         severity=Severity.INFO,
         weight=round(weight, 2),

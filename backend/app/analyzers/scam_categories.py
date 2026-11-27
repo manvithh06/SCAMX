@@ -152,7 +152,7 @@ CATEGORIES: tuple[ScamCategory, ...] = (
             r"\b(work\s+from\s+home|wfh|part\s*time\s+job)\b",
             r"\b(daily|weekly)\s+(income|earning|payout|salary)\b",
             r"\b(earn|income)\b.{0,25}(rs\.?|inr|₹)\s?[\d,]{3,}\b.{0,25}\b(daily|per\s+day|day|hour|week)",
-            r"\b(job|hiring|vacancy|recruitment)\b.{0,40}\b(no\s+(experience|interview)|直接|immediate\s+join)",
+            r"\b(job|hiring|vacancy|recruitment)\b.{0,40}\b(no\s+(experience|interview)|immediate\s+join|direct\s+join)",
             r"\b(registration|security|refundable)\s+(fee|deposit|amount)\b",
             r"\b(task|review|rating|like)\s+(based\s+)?(job|work|earning)\b",
         ),
