@@ -98,6 +98,7 @@ describe('Reporting an indicator from an investigation', () => {
   it('files a report for the indicator and shows the backend disclaimer', async () => {
     const calls = recordingApi({
       '/scans/': fixtures.dangerousScan,
+      '/timeline': fixtures.timeline,
       '/config/public': fixtures.config,
       '/health': fixtures.health,
       'POST /reports': [201, pendingReport],

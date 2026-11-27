@@ -342,6 +342,34 @@ export interface ModelHistoryResponse {
   note: string;
 }
 
+export type TimelineEventType =
+  | 'indicator_seen_before'
+  | 'report_filed'
+  | 'report_moderated'
+  | 'scan_analysed'
+  | 'feedback'
+  | 'indicator_seen_after';
+
+export interface TimelineEvent {
+  at: string;
+  type: TimelineEventType;
+  title: string;
+  detail: string | null;
+  indicator_kind: string | null;
+  /** UNTRUSTED: derived from submitted content. Render as text only. */
+  indicator_value: string | null;
+  related_scan_id: string | null;
+  related_is_demo: boolean | null;
+  verdict: Verdict | null;
+  is_current_scan: boolean;
+}
+
+export interface TimelineResponse {
+  scan_id: string;
+  events: TimelineEvent[];
+  note: string;
+}
+
 // --- Errors ---
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };

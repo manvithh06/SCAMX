@@ -1,23 +1,20 @@
 # Testing
 
-Three suites, 235 tests. Output below is real, from the current tree.
+Three suites, 287 tests. Output below is real, from the current tree.
 
 ```bash
-.venv/bin/python -m pytest          # backend     175
-cd frontend && npm test             # frontend     48
+.venv/bin/python -m pytest          # backend     217
+cd frontend && npm test             # frontend     58
 node --test extension/test/         # extension    12
 ```
 
 ---
 
-## Backend — 175 tests
+## Backend — 217 tests
 
 ```
 $ .venv/bin/python -m pytest -q
-...........................................................................
-...........................................................................
-.........................
-175 passed, 1 warning in 3.44s
+217 passed, 1 warning in 5.15s
 ```
 
 The single warning is an upstream `anyio` deprecation inside Starlette's
@@ -25,15 +22,24 @@ The single warning is an upstream `anyio` deprecation inside Starlette's
 
 | File | Tests | Covers |
 |---|---|---|
-| `test_url_features.py` | 29 | Feature extraction, public-suffix parsing, malformed-input regressions |
-| `test_domain_dna.py` | 17 | Allowlist, brand tokens, typosquats, homoglyph folding, mixed scripts |
-| `test_text_analysis.py` | 30 | Rule signals, negation handling, all 14 categories, spam-vs-fraud |
-| `test_extractors.py` | 16 | URL/phone/email/UPI extraction, fingerprinting, previews |
-| `test_risk_engine.py` | 25 | **The integrity properties** — see below |
+Counts are per file as pytest reports them (parametrised cases counted
+individually).
+
+| File | Tests | Covers |
+|---|---|---|
+| `test_url_features.py` | 23 | Feature extraction, public-suffix parsing, malformed-input regressions |
+| `test_domain_dna.py` | 15 | Allowlist, brand tokens, typosquats, homoglyph folding, mixed scripts |
+| `test_text_analysis.py` | 23 | Rule signals, negation handling, all 14 categories, spam-vs-fraud |
+| `test_extractors.py` | 15 | URL/phone/email/UPI extraction, fingerprinting, previews |
+| `test_risk_engine.py` | 26 | **The integrity properties** — see below |
 | `test_explainer.py` | 11 | Deterministic output, grounding validation, LLM rejection |
 | `test_api_scans.py` | 32 | Every endpoint end to end against a real database |
-| `test_graph_and_reports.py` | 16 | Graph construction, edge semantics, moderation, analytics |
-| `test_rate_limit.py` | 14 | Sliding window, per-client and per-bucket isolation |
+| `test_graph_and_reports.py` | 14 | Graph construction, edge semantics, report creation, analytics |
+| `test_rate_limit.py` | 16 | Sliding window, per-client and per-bucket isolation |
+| `test_moderation.py` | 13 | Token gate (off / 401 / constant-time), state transitions, verified-only trust boundary into the risk engine |
+| `test_retention.py` | 12 | Deletion recounts shared indicators and drops orphans; purge window, demo and verified-report exemptions, dry run, self-healing |
+| `test_model_versions.py` | 9 | Metrics copied verbatim, active = serving, history outlives artifacts, malformed sidecars skipped |
+| `test_timeline.py` | 8 | Chronology, shared domain and template, reports and moderation, feedback, untrusted values kept out of titles |
 
 ### The tests that matter most
 
@@ -56,6 +62,10 @@ test_raw_content_is_not_persisted_by_default      privacy default is real
 test_public_config_exposes_no_secrets
 test_search_filter_is_parameterised               SQL injection
 test_report_does_not_affect_a_scan_verdict        community reports are not evidence
+test_pending_and_rejected_reports_never_reach_a_scan   …until an operator verifies them
+test_verified_report_alone_cannot_flag_a_clean_url     …and even then they only corroborate
+test_missing_or_wrong_token_is_refused            moderation cannot be self-served
+test_worst_verdict_is_recomputed_when_the_worst_scan_goes   deletion keeps the graph honest
 test_graph_has_no_shared_ownership_relationship   no attribution claims
 test_out_of_distribution_text_model_does_not_argue_for_safety
 ```
@@ -68,17 +78,19 @@ limits are raised for functional tests; the limiter has its own suite.
 
 ---
 
-## Frontend — 48 tests
+## Frontend — 58 tests
 
 ```
 $ npm test
- ✓ src/test/UntrustedText.test.tsx  (7 tests)
- ✓ src/test/EvidenceCard.test.tsx   (5 tests)
- ✓ src/test/Verdict.test.tsx       (12 tests)
- ✓ src/test/pages.test.tsx         (24 tests)
+ ✓ src/test/UntrustedText.test.tsx          (7 tests)
+ ✓ src/test/EvidenceCard.test.tsx           (5 tests)
+ ✓ src/test/InvestigationTimeline.test.tsx  (3 tests)
+ ✓ src/test/Verdict.test.tsx               (12 tests)
+ ✓ src/test/CommunityReports.test.tsx       (5 tests)
+ ✓ src/test/pages.test.tsx                 (26 tests)
 
- Test Files  4 passed (4)
-      Tests  48 passed (48)
+ Test Files  6 passed (6)
+      Tests  58 passed (58)
 ```
 
 | File | Covers |
@@ -87,6 +99,8 @@ $ npm test
 | `Verdict.test.tsx` | Score and confidence stay separate; INSUFFICIENT_EVIDENCE draws no arc |
 | `EvidenceCard.test.tsx` | Observation/inference labels, signed weights, source badges |
 | `pages.test.tsx` | Every page renders against mocked API; honest empty and error states |
+| `CommunityReports.test.tsx` | Report submission payload; moderation token sent **only** as a header; no moderation calls when disabled; refused-token message |
+| `InvestigationTimeline.test.tsx` | Chronological rendering and click-through; bidi characters neutralised; "new to this deployment" wording |
 
 Page tests also assert that specific honesty statements are still present —
 "does not visit links", "does not display global", "not trained", "reserved

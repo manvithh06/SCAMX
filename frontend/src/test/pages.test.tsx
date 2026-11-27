@@ -64,7 +64,8 @@ describe('DashboardPage', () => {
 
 describe('InvestigationPage', () => {
   it('renders the full report with evidence and limitations', async () => {
-    mockApi({ '/scans/': fixtures.dangerousScan, '/health': fixtures.health });
+    mockApi({ '/scans/': fixtures.dangerousScan,
+      '/timeline': fixtures.timeline, '/health': fixtures.health });
     renderWithProviders(<InvestigationPage />, {
       route: `/investigations/${fixtures.dangerousScan.id}`,
       path: '/investigations/:id',
@@ -79,7 +80,8 @@ describe('InvestigationPage', () => {
   });
 
   it('shows the score breakdown so the arithmetic is auditable', async () => {
-    mockApi({ '/scans/': fixtures.dangerousScan, '/health': fixtures.health });
+    mockApi({ '/scans/': fixtures.dangerousScan,
+      '/timeline': fixtures.timeline, '/health': fixtures.health });
     renderWithProviders(<InvestigationPage />, {
       route: `/investigations/${fixtures.dangerousScan.id}`,
       path: '/investigations/:id',
@@ -91,7 +93,8 @@ describe('InvestigationPage', () => {
   });
 
   it('states that the page was never loaded in the Website DNA panel', async () => {
-    mockApi({ '/scans/': fixtures.dangerousScan, '/health': fixtures.health });
+    mockApi({ '/scans/': fixtures.dangerousScan,
+      '/timeline': fixtures.timeline, '/health': fixtures.health });
     renderWithProviders(<InvestigationPage />, {
       route: `/investigations/${fixtures.dangerousScan.id}`,
       path: '/investigations/:id',
@@ -101,7 +104,8 @@ describe('InvestigationPage', () => {
   });
 
   it('separates observed facts from inferred indicators', async () => {
-    mockApi({ '/scans/': fixtures.dangerousScan, '/health': fixtures.health });
+    mockApi({ '/scans/': fixtures.dangerousScan,
+      '/timeline': fixtures.timeline, '/health': fixtures.health });
     renderWithProviders(<InvestigationPage />, {
       route: `/investigations/${fixtures.dangerousScan.id}`,
       path: '/investigations/:id',
@@ -116,7 +120,11 @@ describe('InvestigationPage', () => {
   });
 
   it('renders an INSUFFICIENT_EVIDENCE report without implying safety', async () => {
-    mockApi({ '/scans/': fixtures.insufficientScan, '/health': fixtures.health });
+    mockApi({
+      '/scans/': fixtures.insufficientScan,
+      '/timeline': { ...fixtures.timeline, events: [fixtures.timeline.events[1]] },
+      '/health': fixtures.health,
+    });
     renderWithProviders(<InvestigationPage />, {
       route: `/investigations/${fixtures.insufficientScan.id}`,
       path: '/investigations/:id',

@@ -23,6 +23,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { isReportable, ReportIndicatorForm } from '@/components/report/CommunityReports';
 import { DetailRow, EvidenceList } from '@/components/report/EvidenceCard';
+import { InvestigationTimeline } from '@/components/report/InvestigationTimeline';
 import { ThreatVerdict } from '@/components/report/Verdict';
 import { ApiErrorNotice } from '@/components/ui/ApiErrorNotice';
 import {
@@ -103,6 +104,7 @@ export function InvestigationPage() {
         </div>
       </div>
 
+      <InvestigationTimeline scanId={scan.id} />
       <DomainIntelligencePanel scan={scan} />
       <TechnicalPanel scan={scan} />
       <FeedbackPanel scan={scan} />

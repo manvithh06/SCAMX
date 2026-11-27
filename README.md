@@ -193,9 +193,9 @@ SCAMX/
 │   │   ├── api/v1/     endpoints
 │   │   └── db/         SQLAlchemy models (portable SQLite ↔ PostgreSQL)
 │   ├── alembic/        migrations
-│   └── tests/          175 tests
+│   └── tests/          217 tests
 ├── frontend/           React + TypeScript + Vite + Tailwind
-│   └── src/            8 routes, 48 tests
+│   └── src/            8 routes, 58 tests
 ├── ml/
 │   ├── training/       reproducible training scripts
 │   ├── features/       feature matrix (imports the backend's extractor)
@@ -234,8 +234,8 @@ implementation to drift.
 ## Testing
 
 ```bash
-.venv/bin/python -m pytest          # 175 backend tests
-cd frontend && npm test             #  48 frontend tests
+.venv/bin/python -m pytest          # 217 backend tests
+cd frontend && npm test             #  58 frontend tests
 node --test extension/test/         #  12 extension tests
 ```
 

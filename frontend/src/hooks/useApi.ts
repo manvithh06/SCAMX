@@ -11,6 +11,9 @@ export const queryKeys = {
   analytics: (days: number) => ['analytics', days] as const,
   scans: (params: Record<string, unknown>) => ['scans', params] as const,
   scan: (id: string) => ['scan', id] as const,
+  // Nested under the scan key so invalidating a scan (e.g. after feedback)
+  // refreshes its timeline too.
+  scanTimeline: (id: string) => ['scan', id, 'timeline'] as const,
   graph: (params: Record<string, unknown>) => ['graph', params] as const,
   indicator: (kind: string, value: string) => ['indicator', kind, value] as const,
   reports: (params: Record<string, unknown>) => ['reports', params] as const,
@@ -63,6 +66,14 @@ export function useScan(id: string | undefined) {
   return useQuery({
     queryKey: queryKeys.scan(id ?? ''),
     queryFn: () => api.getScan(id as string),
+    enabled: Boolean(id),
+  });
+}
+
+export function useScanTimeline(id: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.scanTimeline(id ?? ''),
+    queryFn: () => api.scanTimeline(id as string),
     enabled: Boolean(id),
   });
 }

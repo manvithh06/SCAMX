@@ -24,7 +24,7 @@ The 15 gates from the project brief.
 | 9 | Graph reflects stored evidence | ✅ | Every node and edge is a DB row; `test_every_edge_declares_a_relationship_and_an_explanation` |
 | 10 | Dashboard loads real backend data | ✅ | Aggregates only this deployment's scans; demo rows excluded and counted separately |
 | 11 | Missing LLM credentials do not break the app | ✅ | `LLM_PROVIDER=none` is the **default**; deterministic explainer is the reference path |
-| 12 | Tests run | ✅ | 209 backend + 55 frontend + 12 extension = **276 passing** |
+| 12 | Tests run | ✅ | 217 backend + 58 frontend + 12 extension = **287 passing** |
 | 13 | Docker Compose starts the services | ✅ | Full stack verified on PostgreSQL — see [DEPLOYMENT.md](docs/DEPLOYMENT.md#verified) |
 | 14 | README setup instructions accurate | ✅ | Followed from a clean clone |
 | 15 | No fake stats or invented accuracy | ✅ | All metrics read from training metadata; untrained → `metrics: null` and "not trained" in the UI |
@@ -196,7 +196,7 @@ optional context.
 ## Backend API ✅
 
 All 14 specified endpoints, plus `/scans/email/file`, `/scans/{id}` DELETE,
-`/reports/{id}` PATCH (moderation), `/models/history`,
+`/reports/{id}` PATCH (moderation), `/models/history`, `/scans/{id}/timeline`,
 `/scans/{id}/feedback` and `/intelligence/indicators/{kind}/{value}`.
 
 Schemas, pagination, input limits, CORS, rate limiting, safe file handling,
@@ -236,14 +236,18 @@ error analysis with real FP/FN examples, and a clear trained/untrained signal.
 
 ## Frontend components ✅
 
-All 20 specified components present. Sidebar, header with ⌘K palette,
+All 20 specified components present, including InvestigationTimeline. Sidebar, header with ⌘K palette,
 UniversalScanPanel, per-mode inputs, ScreenshotUploader, RiskGauge,
 ThreatVerdict, EvidenceCard, DomainIntelligencePanel, ScamGraph,
 ScanHistoryTable, AnalyticsCharts, ScamSimulator, ExtensionStatus (in Settings),
 SettingsPanel, EmptyState, ErrorBoundary, LoadingSkeleton.
 
-◐ InvestigationTimeline is realised as the staged scam-simulator rail and the
-ordered evidence groups rather than a separate chronological timeline component.
+✅ **InvestigationTimeline** is a real component on every investigation, backed
+by `GET /scans/{id}/timeline`: earlier/later scans sharing a domain, link,
+phone, address or message template; community reports filed and moderated on
+those indicators; this scan; and feedback — all stored rows, in time order, with
+click-through. States that "first seen" means first seen *by this deployment*.
+8 backend + 3 frontend tests; verified live on the demo corpus.
 
 ## Security and privacy ✅
 
@@ -286,3 +290,5 @@ Collected here so nothing has to be inferred from a ◐.
 | Extension UI untested | Needs a browser harness | `@web/test-runner` or Playwright |
 | Rate limiter is per-process | In-memory by design | Shared-store limiter, or enforce at the proxy |
 | No load testing | Not attempted | k6 or Locust against the compose stack |
+| `npm run lint` cannot run | ESLint 9+ is installed but no `eslint.config.*` exists | Add a flat config (typescript-eslint, react-hooks) |
+| Ruff configured but not installed | `[tool.ruff]` is in `pyproject.toml`; `ruff` is absent from the venv and requirements | Add `ruff` to `backend/requirements-dev.txt` and run it in CI |

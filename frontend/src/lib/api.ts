@@ -20,6 +20,7 @@ import type {
   ScanDetail,
   ScanSummary,
   ScreenshotScanResponse,
+  TimelineResponse,
 } from '@/types/api';
 
 /** Empty by default so the Vite dev proxy (and same-origin production) is used. */
@@ -138,6 +139,7 @@ export const api = {
   },
 
   getScan: (id: string) => request<ScanDetail>(`/scans/${id}`),
+  scanTimeline: (id: string) => request<TimelineResponse>(`/scans/${id}/timeline`),
   deleteScan: (id: string) => request<void>(`/scans/${id}`, { method: 'DELETE' }),
   submitFeedback: (id: string, verdict: string, comment?: string) =>
     request<{ status: string; note: string }>(

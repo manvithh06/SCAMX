@@ -26,10 +26,13 @@ from app.schemas.scans import (
     ScanSummary,
     ScreenshotScanResponse,
     TextScanRequest,
+    TimelineEventOut,
+    TimelineResponse,
     UrlScanRequest,
 )
 from app.services import scan_service
 from app.services.retention_service import delete_scans
+from app.services.timeline_service import build_timeline
 
 router = APIRouter(prefix="/scans", tags=["scans"])
 
@@ -322,6 +325,34 @@ async def get_scan(scan_id: uuid.UUID, db: Session = Depends(get_db)) -> ScanDet
     if scan is None:
         raise NotFoundError(f"No scan exists with id {scan_id}.")
     return _to_detail(db, scan)
+
+
+@router.get(
+    "/{scan_id}/timeline",
+    response_model=TimelineResponse,
+    summary="Chronological record around one investigation",
+    description=(
+        "Merges, in time order: earlier and later scans in this deployment that "
+        "share a domain, link, phone number, address or message template with "
+        "this scan; community reports filed and moderated on those indicators; "
+        "this scan's own analysis; and feedback on it. Every event is a stored "
+        "row. 'First seen' means first seen by this deployment."
+    ),
+)
+async def get_scan_timeline(scan_id: uuid.UUID, db: Session = Depends(get_db)) -> TimelineResponse:
+    scan = db.get(Scan, scan_id)
+    if scan is None:
+        raise NotFoundError(f"No scan exists with id {scan_id}.")
+    events = build_timeline(db, scan)
+    return TimelineResponse(
+        scan_id=scan.id,
+        events=[TimelineEventOut.model_validate(e, from_attributes=True) for e in events],
+        note=(
+            "Built only from this deployment's own records. No earlier event means "
+            "this deployment had not seen these indicators before - not that they "
+            "are new. Shared indicators show reuse, never common ownership."
+        ),
+    )
 
 
 @router.post(

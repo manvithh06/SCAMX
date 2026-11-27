@@ -61,7 +61,7 @@ def report_fingerprint(kind: str, normalised: str) -> str:
     return hash_identifier(f"{kind}:{normalised}", get_settings().fingerprint_salt)
 
 
-def _candidate_fingerprints(
+def candidate_fingerprints(
     *,
     urls: Iterable[str] = (),
     domains: Iterable[str] = (),
@@ -117,7 +117,7 @@ def verified_report_evidence(
     Returns an empty list when nothing matches - the common case. Never reads a
     report in any status other than VERIFIED.
     """
-    candidates = _candidate_fingerprints(
+    candidates = candidate_fingerprints(
         urls=urls, domains=domains, phones=phones, emails=emails
     )
     if not candidates:

@@ -72,6 +72,7 @@ never blocks reads.
 | POST | `/scans/screenshot` | OCR an image and classify the text |
 | GET | `/scans` | List scans, filtered and paginated |
 | GET | `/scans/{id}` | One investigation |
+| GET | `/scans/{id}/timeline` | Chronological record around one investigation |
 | POST | `/scans/{id}/feedback` | Report whether a verdict was right |
 | DELETE | `/scans/{id}` | Delete a scan and its derived data |
 | GET | `/intelligence/graph` | Evidence-backed indicator graph |
@@ -355,6 +356,35 @@ Relationship types: `contains_url`, `references_domain`, `mentions_phone`,
 infrastructure are measurable; common ownership is an attribution claim this
 evidence cannot support. `relationship_legend` explains each edge in words and is
 worth rendering.
+
+---
+
+### `GET /scans/{id}/timeline`
+
+```json
+{
+  "scan_id": "…",
+  "events": [
+    { "at": "2026-11-27T14:32:09Z", "type": "indicator_seen_before",
+      "title": "Domain first seen by this deployment",
+      "detail": "In an earlier url scan (verdict DANGEROUS). 2 scans referenced it before this one.",
+      "indicator_kind": "domain", "indicator_value": "sbi-kyc-verify.tk",
+      "related_scan_id": "…", "related_is_demo": true, "verdict": "DANGEROUS",
+      "is_current_scan": false },
+    { "at": "2026-11-27T14:32:10Z", "type": "scan_analysed",
+      "title": "This sms scan was analysed", "is_current_scan": true, "…": "…" }
+  ],
+  "note": "Built only from this deployment's own records. …"
+}
+```
+
+Event types, merged in time order: `indicator_seen_before` / `indicator_seen_after`
+(the earliest earlier and latest later scan sharing a domain, link, phone,
+address or **message template** — brand and category nodes are excluded as
+noise), `report_filed` / `report_moderated` (community reports on those
+indicators), `scan_analysed` (this scan) and `feedback`. Every event is a stored
+row. "First seen" means first seen *by this deployment*. `indicator_value` is
+untrusted and is never interpolated into `title` or `detail`.
 
 ---
 

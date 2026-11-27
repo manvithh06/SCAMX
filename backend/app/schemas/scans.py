@@ -183,4 +183,33 @@ class ScreenshotScanResponse(BaseModel):
     next_step: str | None = None
 
 
+class TimelineEventOut(BaseModel):
+    at: datetime
+    type: Literal[
+        "indicator_seen_before",
+        "report_filed",
+        "report_moderated",
+        "scan_analysed",
+        "feedback",
+        "indicator_seen_after",
+    ]
+    title: str
+    detail: str | None = None
+    indicator_kind: str | None = None
+    indicator_value: str | None = Field(
+        default=None,
+        description="UNTRUSTED: derived from submitted content. Render as text only.",
+    )
+    related_scan_id: uuid.UUID | None = None
+    related_is_demo: bool | None = None
+    verdict: str | None = None
+    is_current_scan: bool = False
+
+
+class TimelineResponse(BaseModel):
+    scan_id: uuid.UUID
+    events: list[TimelineEventOut]
+    note: str
+
+
 ScanDetail.model_rebuild()

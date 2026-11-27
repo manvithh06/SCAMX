@@ -5,6 +5,7 @@ import type {
   HealthResponse,
   ModelHistoryResponse,
   ModelStatusResponse,
+  TimelineResponse,
   Page,
   PublicConfig,
   ScanDetail,
@@ -400,4 +401,35 @@ export const graph: GraphResponse = {
     shares_fingerprint:
       'The message normalises to this template fingerprint. This says nothing about who sent them.',
   },
+};
+
+export const timeline: TimelineResponse = {
+  scan_id: dangerousScan.id,
+  events: [
+    {
+      at: '2026-11-20T10:00:00Z',
+      type: 'indicator_seen_before',
+      title: 'Domain first seen by this deployment',
+      detail: 'In an earlier sms scan (verdict DANGEROUS). 2 scans referenced it before this one.',
+      indicator_kind: 'domain',
+      indicator_value: 'sbi-kyc-verify.tk',
+      related_scan_id: '44444444-4444-4444-4444-444444444444',
+      related_is_demo: false,
+      verdict: 'DANGEROUS',
+      is_current_scan: false,
+    },
+    {
+      at: dangerousScan.created_at,
+      type: 'scan_analysed',
+      title: 'This url scan was analysed',
+      detail: 'Verdict DANGEROUS, risk 91/100. Took 12 ms (url-hgb).',
+      indicator_kind: null,
+      indicator_value: null,
+      related_scan_id: dangerousScan.id,
+      related_is_demo: false,
+      verdict: 'DANGEROUS',
+      is_current_scan: true,
+    },
+  ],
+  note: "Built only from this deployment's own records.",
 };
