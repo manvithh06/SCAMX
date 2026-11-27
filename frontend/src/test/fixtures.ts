@@ -1,0 +1,361 @@
+/** Fixtures mirroring real API responses, used by the component tests. */
+import type {
+  AnalyticsOverview,
+  GraphResponse,
+  HealthResponse,
+  ModelStatusResponse,
+  Page,
+  PublicConfig,
+  ScanDetail,
+  ScanSummary,
+} from '@/types/api';
+
+export const health: HealthResponse = {
+  status: 'ok',
+  version: '1.0.0',
+  environment: 'development',
+  database: 'ok',
+  models: { url_phishing: true, text_scam: true },
+  ocr: true,
+  checks: {
+    database: 'connected (sqlite)',
+    url_model: 'loaded',
+    text_model: 'loaded',
+    ocr: 'available',
+    llm_explanations: 'not configured - using deterministic explanations',
+  },
+};
+
+export const config: PublicConfig = {
+  app_name: 'SCAMX',
+  version: '1.0.0',
+  environment: 'development',
+  risk_bands: {
+    SAFE: '0-24',
+    SUSPICIOUS: '25-59',
+    DANGEROUS: '60-100',
+    INSUFFICIENT_EVIDENCE: 'not scored',
+  },
+  engine_version: '1.0.0',
+  scan_types: ['url', 'sms', 'email', 'screenshot', 'website'],
+  scam_categories: [
+    {
+      code: 'kyc_impersonation',
+      label: 'KYC update impersonation',
+      description: 'A message claiming your KYC has expired.',
+      channel: 'sms',
+      is_fraud: true,
+    },
+    {
+      code: 'promotional_spam',
+      label: 'Promotional / marketing message',
+      description: 'Unsolicited commercial marketing.',
+      channel: 'sms',
+      is_fraud: false,
+    },
+  ],
+  limits: { max_upload_bytes: 5_242_880, max_text_length: 20_000 },
+  capabilities: { url_model: true, text_model: true, ocr: true, llm_explanations: false },
+  privacy: {
+    stores_raw_content: false,
+    stores_screenshots: false,
+    retention_days: 90,
+    passive_url_analysis_only: true,
+    notice: 'Submitted content is analysed locally by this deployment.',
+  },
+  llm_explanations_enabled: false,
+  ocr_available: true,
+  ocr_unavailable_reason: null,
+};
+
+export const dangerousScan: ScanDetail = {
+  id: '11111111-1111-1111-1111-111111111111',
+  created_at: new Date().toISOString(),
+  scan_type: 'url',
+  verdict: 'DANGEROUS',
+  risk_score: 91,
+  model_confidence: 0.9995,
+  heuristic_only: false,
+  scam_category: 'credential_phishing',
+  input_preview: 'http://sbi-kyc-verify.tk/account/update',
+  is_demo: false,
+  duration_ms: 43,
+  model_name: 'url-hgb',
+  model_version: '1.0.0',
+  engine_version: '1.0.0',
+  evidence: [
+    {
+      code: 'domain.brand_token_mismatch',
+      label: 'Hostname borrows the State Bank of India name',
+      detail: "The brand token 'sbi' appears in the domain.",
+      kind: 'observation',
+      source: 'parser',
+      severity: 'high',
+      weight: 32,
+    },
+    {
+      code: 'model.url_phishing_flag',
+      label: "Machine-learning model flags this URL's structure",
+      detail: 'Scored above its tuned threshold.',
+      kind: 'inference',
+      source: 'ml_model',
+      severity: 'high',
+      weight: 40,
+    },
+    {
+      code: 'url.no_https',
+      label: 'Link does not use HTTPS',
+      detail: 'Traffic is unencrypted. HTTPS would not make it trustworthy either.',
+      kind: 'observation',
+      source: 'parser',
+      severity: 'info',
+      weight: 0,
+    },
+  ],
+  explanation: {
+    summary:
+      'This shows multiple strong signs of a scam. Do not interact with it. The clearest problem: Hostname borrows the State Bank of India name.',
+    suspicious_indicators: ['Hostname borrows the State Bank of India name'],
+    supporting_evidence: ["Brand token 'sbi' appears in the domain."],
+    risk_factors: ['Top-level domain .tk is heavily abused.'],
+    benign_factors: [],
+    uncertainty: [
+      'SCAMX analyses only the content you submitted. It does not visit links, look up domain registration, or consult external threat feeds.',
+    ],
+    recommended_actions: ['Do not click any link, call any number, or reply to the sender.'],
+    possible_scam_category: 'Credential phishing',
+    generated_by: 'deterministic',
+    explainer_version: '1.0.0',
+  },
+  analysis_detail: {
+    passive_only: true,
+    score_breakdown: { brand_impersonation: 32, model: 40, url_hosting: 7, _total: 97, _score: 91 },
+    domain_dna: {
+      host: 'sbi-kyc-verify.tk',
+      registered_domain: 'sbi-kyc-verify.tk',
+      suffix: 'tk',
+      subdomain: '',
+      is_allowlisted: false,
+      allowlisted_brand: null,
+      is_punycode: false,
+      decoded_host: null,
+      mixed_scripts: [],
+      homoglyph_folded: null,
+      impersonation_suspected: true,
+      impersonated_brand: 'State Bank of India',
+      brand_matches: [
+        {
+          brand: 'State Bank of India',
+          kind: 'token',
+          similarity: 1,
+          matched_on: 'sbi',
+          detail: "The brand token 'sbi' appears in the domain.",
+        },
+      ],
+      notes: [],
+    },
+  },
+  indicators: [
+    {
+      id: '22222222-2222-2222-2222-222222222222',
+      kind: 'domain',
+      value: 'sbi-kyc-verify.tk',
+      display_value: 'sbi-kyc-verify.tk',
+      relationship_type: 'references_domain',
+      evidence_note: 'This scan analysed content referencing the domain.',
+      occurrence_count: 3,
+      worst_verdict: 'DANGEROUS',
+    },
+  ],
+};
+
+export const insufficientScan: ScanDetail = {
+  ...dangerousScan,
+  id: '33333333-3333-3333-3333-333333333333',
+  verdict: 'INSUFFICIENT_EVIDENCE',
+  risk_score: 0,
+  scam_category: null,
+  evidence: [],
+  explanation: {
+    ...dangerousScan.explanation!,
+    summary: 'There is not enough information here to reach a conclusion.',
+    suspicious_indicators: [],
+    supporting_evidence: [],
+    risk_factors: [],
+    recommended_actions: ['Submit more of the original content.'],
+    possible_scam_category: null,
+  },
+  indicators: [],
+};
+
+export const scanPage: Page<ScanSummary> = {
+  items: [
+    dangerousScan,
+    {
+      ...dangerousScan,
+      id: '44444444-4444-4444-4444-444444444444',
+      verdict: 'SAFE',
+      risk_score: 0,
+      scan_type: 'sms',
+      model_confidence: 0.02,
+      scam_category: null,
+      input_preview: 'Your OTP for login is 483920. Do not share this OTP with anyone.',
+    },
+  ],
+  total: 2,
+  limit: 25,
+  offset: 0,
+  has_more: false,
+};
+
+export const analytics: AnalyticsOverview = {
+  total_scans: 12,
+  demo_scans_excluded: 2,
+  verdict_distribution: [
+    { verdict: 'DANGEROUS', count: 6 },
+    { verdict: 'SAFE', count: 4 },
+    { verdict: 'SUSPICIOUS', count: 1 },
+    { verdict: 'INSUFFICIENT_EVIDENCE', count: 1 },
+  ],
+  type_distribution: [
+    { scan_type: 'sms', count: 7 },
+    { scan_type: 'url', count: 5 },
+  ],
+  top_categories: [{ category: 'kyc_impersonation', label: 'KYC update impersonation', count: 5 }],
+  daily: [
+    { date: '2026-11-26', total: 5, dangerous: 3, suspicious: 0, safe: 2, insufficient: 0 },
+    { date: '2026-11-27', total: 7, dangerous: 3, suspicious: 1, safe: 2, insufficient: 1 },
+  ],
+  mean_risk_score: 47.86,
+  median_duration_ms: 9,
+  distinct_indicators: 24,
+  community_reports_pending: 1,
+  data_scope:
+    'All figures are aggregates of scans performed in this deployment. SCAMX does not display global or third-party threat statistics.',
+};
+
+export const models: ModelStatusResponse = {
+  any_available: true,
+  note: 'All figures are measured on held-out test splits by the scripts in ml/training.',
+  models: [
+    {
+      kind: 'url_phishing',
+      available: true,
+      unavailable_reason: null,
+      name: 'url-hgb',
+      version: '1.0.0',
+      algorithm: 'HistGradientBoostingClassifier',
+      trained_at: '2026-11-27T09:00:00+00:00',
+      predicts:
+        'P(URL structure resembles known-malicious URLs). Structural only - the page was never fetched.',
+      dataset_description: '170,508 labelled URLs split by registered domain.',
+      training_rows: 113_627,
+      test_rows: 32_639,
+      split_strategy: 'GroupShuffleSplit over registered domain (no shared domains)',
+      decision_threshold: 0.5572,
+      metrics: {
+        accuracy: 0.7936,
+        precision: 0.8422,
+        recall: 0.6552,
+        f1: 0.737,
+        roc_auc: 0.8766,
+        false_positive_rate: 0.097,
+        false_negative_rate: 0.3448,
+        confusion_matrix: {
+          labels: ['benign', 'malicious'],
+          matrix: [
+            [16_500, 1770],
+            [4940, 9380],
+          ],
+          true_negative: 16_500,
+          false_positive: 1770,
+          false_negative: 4940,
+          true_positive: 9380,
+        },
+        support: { negative: 18_270, positive: 14_320 },
+      },
+      feature_importance: [
+        { feature: 'url_length', value: 0.0903, std: 0.0027 },
+        { feature: 'num_path_segments', value: 0.0795, std: 0.0008 },
+      ],
+      top_terms: null,
+      limitations: [
+        'Training URLs carry no scheme, so HTTPS presence contributes nothing to the model.',
+      ],
+    },
+    {
+      kind: 'text_scam',
+      available: false,
+      unavailable_reason: 'No trained artifact found. Run: python ml/training/train_text_model.py',
+      name: null,
+      version: null,
+      algorithm: null,
+      trained_at: null,
+      predicts: null,
+      dataset_description: null,
+      training_rows: null,
+      test_rows: null,
+      split_strategy: null,
+      decision_threshold: null,
+      metrics: null,
+      feature_importance: null,
+      top_terms: null,
+      limitations: [],
+    },
+  ],
+};
+
+export const graph: GraphResponse = {
+  nodes: [
+    {
+      id: 'scan:11111111-1111-1111-1111-111111111111',
+      type: 'scan',
+      label: 'URL - DANGEROUS',
+      risk_hint: 'dangerous',
+      occurrence_count: 1,
+      scan_id: '11111111-1111-1111-1111-111111111111',
+      detail: {
+        scan_type: 'url',
+        verdict: 'DANGEROUS',
+        risk_score: 91,
+        created_at: new Date().toISOString(),
+        preview: 'http://sbi-kyc-verify.tk/update',
+        is_demo: false,
+        scam_category: 'credential_phishing',
+      },
+    },
+    {
+      id: 'domain:sbi-kyc-verify.tk',
+      type: 'domain',
+      label: 'sbi-kyc-verify.tk',
+      risk_hint: 'dangerous',
+      occurrence_count: 3,
+      scan_id: null,
+      detail: {
+        value: 'sbi-kyc-verify.tk',
+        first_seen: new Date().toISOString(),
+        last_seen: new Date().toISOString(),
+        occurrence_count: 3,
+        worst_verdict: 'DANGEROUS',
+      },
+    },
+  ],
+  edges: [
+    {
+      id: 'e1',
+      source: 'scan:11111111-1111-1111-1111-111111111111',
+      target: 'domain:sbi-kyc-verify.tk',
+      relationship: 'references_domain',
+      evidence_note: 'This scan analysed content referencing the domain.',
+      confidence: null,
+    },
+  ],
+  truncated: false,
+  node_limit: 300,
+  includes_demo_data: false,
+  relationship_legend: {
+    references_domain: 'The content or link resolves to this registered domain.',
+    shares_fingerprint:
+      'The message normalises to this template fingerprint. This says nothing about who sent them.',
+  },
+};
