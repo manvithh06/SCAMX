@@ -5,7 +5,7 @@
  * throws on render, and a page that silently stops stating a limitation the
  * product promises to state.
  */
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { InvestigationPage } from '@/pages/InvestigationPage';
@@ -129,10 +129,26 @@ describe('InvestigationPage', () => {
 });
 
 describe('SettingsPage', () => {
+  it('lists recorded model versions, marking which is serving and which file is gone', async () => {
+    mockApi({
+      '/config/public': fixtures.config,
+      '/models/status': fixtures.models,
+      '/models/history': fixtures.modelHistory,
+      '/health': fixtures.health,
+    });
+    renderWithProviders(<SettingsPage />);
+    await waitFor(() => expect(screen.getByText(/version history/i)).toBeInTheDocument());
+    const table = screen.getByRole('table', { name: /recorded model versions/i });
+    expect(within(table).getByText('serving')).toBeInTheDocument();
+    expect(within(table).getByText('file removed')).toBeInTheDocument();
+    expect(within(table).getByText('80.1%')).toBeInTheDocument();
+  });
+
   it('states the retention window and whether purging is automatic', async () => {
     mockApi({
       '/config/public': fixtures.config,
       '/models/status': fixtures.models,
+      '/models/history': fixtures.modelHistory,
       '/health': fixtures.health,
     });
     renderWithProviders(<SettingsPage />);
@@ -144,12 +160,16 @@ describe('SettingsPage', () => {
     mockApi({
       '/config/public': fixtures.config,
       '/models/status': fixtures.models,
+      '/models/history': fixtures.modelHistory,
       '/health': fixtures.health,
     });
     renderWithProviders(<SettingsPage />);
 
-    await waitFor(() => expect(screen.getByText('url-hgb')).toBeInTheDocument());
-    expect(screen.getByText('84.2%')).toBeInTheDocument();   // precision
+    // Wait for the history table too, so the assertions below see the settled
+    // page rather than racing the second query.
+    await waitFor(() => expect(screen.getByText(/version history/i)).toBeInTheDocument());
+    expect(screen.getAllByText('url-hgb').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('84.2%').length).toBeGreaterThan(0);   // precision
     expect(screen.getByText('9.7%')).toBeInTheDocument();    // false-positive rate
     expect(screen.getByText(/no shared domains/i)).toBeInTheDocument();
   });
@@ -158,6 +178,7 @@ describe('SettingsPage', () => {
     mockApi({
       '/config/public': fixtures.config,
       '/models/status': fixtures.models,
+      '/models/history': fixtures.modelHistory,
       '/health': fixtures.health,
     });
     renderWithProviders(<SettingsPage />);
@@ -169,6 +190,7 @@ describe('SettingsPage', () => {
     mockApi({
       '/config/public': fixtures.config,
       '/models/status': fixtures.models,
+      '/models/history': fixtures.modelHistory,
       '/health': fixtures.health,
     });
     renderWithProviders(<SettingsPage />);
@@ -182,6 +204,7 @@ describe('SettingsPage', () => {
     mockApi({
       '/config/public': fixtures.config,
       '/models/status': fixtures.models,
+      '/models/history': fixtures.modelHistory,
       '/health': fixtures.health,
     });
     renderWithProviders(<SettingsPage />);

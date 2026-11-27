@@ -62,6 +62,7 @@ never blocks reads.
 | GET | `/health` | Component status |
 | GET | `/config/public` | Non-secret config for clients |
 | GET | `/models/status` | Trained models and measured metrics |
+| GET | `/models/history` | Every recorded model version, with its metrics and serving status |
 | GET | `/analytics/overview` | Dashboard aggregates |
 | POST | `/scans/url` | Scan a URL |
 | POST | `/scans/website` | Domain-level framing of the same analysis |
@@ -437,6 +438,35 @@ read.
 An untrained model returns `"metrics": null` with `unavailable_reason` set.
 **SCAMX never substitutes a placeholder figure** — clients should display "not
 trained" rather than a zero.
+
+---
+
+### `GET /models/history`
+
+```json
+{
+  "versions": [
+    { "kind": "url_phishing", "name": "url-hgb", "version": "1.0.0",
+      "algorithm": "HistGradientBoostingClassifier",
+      "trained_at": "2026-11-27T09:10:18.819560Z",
+      "artifact_path": "url_phishing_v1.0.0.joblib", "artifact_present": true,
+      "training_rows": 113627, "test_rows": 32639,
+      "metrics": { "precision": 0.8422, "recall": 0.6552, "…": "…",
+                   "decision_threshold": 0.623,
+                   "split_strategy": "GroupShuffleSplit over registered domain (no shared domains)" },
+      "is_active": true }
+  ],
+  "note": "Figures from different versions are only comparable when they were measured on the same test split; …"
+}
+```
+
+Backed by the `model_versions` table, which the backend fills at startup from
+each `<kind>_v<version>.metadata.json` sidecar the training scripts wrote.
+Metrics are copied verbatim. `is_active` is true only for the version the
+registry is actually **serving** — not merely the one the pointer file names, so
+an artifact that failed to load is never reported active. Rows outlive their
+artifact files (`artifact_present: false`), so retraining never erases the
+record of what ran before.
 
 ---
 

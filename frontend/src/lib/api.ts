@@ -12,6 +12,7 @@ import type {
   GraphResponse,
   HealthResponse,
   IndicatorNeighbourhood,
+  ModelHistoryResponse,
   ModerationStatus,
   ModelStatusResponse,
   Page,
@@ -93,6 +94,7 @@ export const api = {
   health: () => request<HealthResponse>('/health'),
   config: () => request<PublicConfig>('/config/public'),
   models: () => request<ModelStatusResponse>('/models/status'),
+  modelHistory: () => request<ModelHistoryResponse>('/models/history'),
   analytics: (days = 14) => request<AnalyticsOverview>(`/analytics/overview?days=${days}`),
 
   scanUrl: (url: string, isDemo = false) =>

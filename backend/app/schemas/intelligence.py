@@ -147,6 +147,31 @@ class ModelStatusResponse(BaseModel):
     note: str
 
 
+class ModelVersionOut(BaseModel):
+    kind: str
+    name: str
+    version: str
+    algorithm: str
+    trained_at: datetime
+    artifact_path: str
+    artifact_present: bool = Field(
+        description="False when the artifact file has since been removed; the row is kept as history."
+    )
+    dataset_description: str | None = None
+    training_rows: int | None = None
+    test_rows: int | None = None
+    metrics: dict | None = Field(
+        default=None,
+        description="Copied verbatim from the training run's held-out test split.",
+    )
+    is_active: bool = Field(description="True only for the version currently serving.")
+
+
+class ModelHistoryResponse(BaseModel):
+    versions: list[ModelVersionOut]
+    note: str
+
+
 class PublicConfig(BaseModel):
     """Non-secret configuration the frontend needs. Never includes keys."""
 

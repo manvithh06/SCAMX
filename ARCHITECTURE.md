@@ -290,7 +290,7 @@ was obtained.
                                              └──< indicator_relationships >──┘
 
      community_reports        model_versions
-     (standalone, moderated)  (written by training only)
+     (standalone, moderated)  (mirrored from training metadata at startup)
 ```
 
 ### Portability

@@ -321,6 +321,27 @@ export type ReportStatus = CommunityReport['status'];
 export type ModerationStatus = Exclude<ReportStatus, 'duplicate'>;
 export type ReportableKind = 'domain' | 'url' | 'email_address' | 'phone_number';
 
+export interface ModelVersion {
+  kind: string;
+  name: string;
+  version: string;
+  algorithm: string;
+  trained_at: string;
+  artifact_path: string;
+  artifact_present: boolean;
+  dataset_description: string | null;
+  training_rows: number | null;
+  test_rows: number | null;
+  /** Copied verbatim from that training run's held-out test split. */
+  metrics: Record<string, unknown> | null;
+  is_active: boolean;
+}
+
+export interface ModelHistoryResponse {
+  versions: ModelVersion[];
+  note: string;
+}
+
 // --- Errors ---
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };

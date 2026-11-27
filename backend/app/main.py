@@ -78,6 +78,23 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
                 "Model unavailable: %s - %s", row["kind"], row["unavailable_reason"]
             )
 
+    # Mirror model metadata into model_versions so the API can report history.
+    # Never fatal: a database or metadata problem must not stop the service.
+    try:
+        from app.db.session import SessionLocal
+        from app.services.model_version_service import sync_model_versions
+
+        with SessionLocal() as db:
+            synced = sync_model_versions(db, registry, settings.artifacts_path)
+        logger.info(
+            "Model history: %d new, %d refreshed version record(s)%s",
+            synced.created,
+            synced.updated,
+            f", skipped {', '.join(synced.skipped)}" if synced.skipped else "",
+        )
+    except Exception:  # noqa: BLE001
+        logger.exception("Could not sync model_versions; history endpoint may be stale")
+
     from app.analyzers.ocr import ocr_status
 
     ok, reason = ocr_status()

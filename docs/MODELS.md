@@ -32,6 +32,12 @@ three files:
 | `<kind>_v<version>.metadata.json` | metrics, splits, importances, error analysis, limitations |
 | `<kind>_active.json` | pointer the API loads, so a rollback is a one-line change |
 
+At startup the backend mirrors every `.metadata.json` into the `model_versions`
+table (metrics copied verbatim) and marks the version it is actually serving.
+`GET /api/v1/models/history` and the Settings page's *Version history* table
+read it, so earlier versions stay on record after a retrain or rollback — even
+once their artifact files are deleted.
+
 The scaler and vectoriser live **inside** the persisted `Pipeline`, so
 preprocessing cannot drift away from the model it was fitted with.
 

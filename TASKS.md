@@ -24,7 +24,7 @@ The 15 gates from the project brief.
 | 9 | Graph reflects stored evidence | ✅ | Every node and edge is a DB row; `test_every_edge_declares_a_relationship_and_an_explanation` |
 | 10 | Dashboard loads real backend data | ✅ | Aggregates only this deployment's scans; demo rows excluded and counted separately |
 | 11 | Missing LLM credentials do not break the app | ✅ | `LLM_PROVIDER=none` is the **default**; deterministic explainer is the reference path |
-| 12 | Tests run | ✅ | 200 backend + 54 frontend + 12 extension = **266 passing** |
+| 12 | Tests run | ✅ | 209 backend + 55 frontend + 12 extension = **276 passing** |
 | 13 | Docker Compose starts the services | ✅ | Full stack verified on PostgreSQL — see [DEPLOYMENT.md](docs/DEPLOYMENT.md#verified) |
 | 14 | README setup instructions accurate | ✅ | Followed from a clean clone |
 | 15 | No fake stats or invented accuracy | ✅ | All metrics read from training metadata; untrained → `metrics: null` and "not trained" in the UI |
@@ -196,7 +196,7 @@ optional context.
 ## Backend API ✅
 
 All 14 specified endpoints, plus `/scans/email/file`, `/scans/{id}` DELETE,
-`/reports/{id}` PATCH (moderation),
+`/reports/{id}` PATCH (moderation), `/models/history`,
 `/scans/{id}/feedback` and `/intelligence/indicators/{kind}/{value}`.
 
 Schemas, pagination, input limits, CORS, rate limiting, safe file handling,
@@ -208,9 +208,11 @@ All 7 specified tables plus `scan_indicators` (normalises the many-to-many and
 records *how* each indicator was obtained). UUID ids, UTC timestamps, indexed
 query fields, configurable retention, privacy-conscious defaults.
 
-◐ `model_versions` is defined and migrated but **not currently written to** —
-metrics are read from artifact metadata. Populating it would let the API report
-historical model performance.
+✅ `model_versions` is **populated**: at startup the backend mirrors each
+training metadata sidecar (metrics verbatim) and flags the version actually
+serving. `GET /models/history` and the Settings *Version history* table read it;
+rows outlive deleted artifacts. 9 backend + 1 frontend tests; verified live
+(both shipped v1.0.0 models recorded, serving, figures matching the sidecars).
 
 ✅ **Retention is enforced.** An in-process sweep runs at startup and every
 `RETENTION_SWEEP_INTERVAL_HOURS` (default 24); `scripts/purge_expired.py`
@@ -279,7 +281,6 @@ Collected here so nothing has to be inferred from a ◐.
 | No Hindi/Kannada evaluation | No training or test data | Add per-language cue sets and a labelled test set |
 | No DNS / WHOIS / certificate enrichment | Needs a safe sandboxed fetcher | Build one with strict SSRF controls, or use a vetted API |
 | No redirect following | Same | Sandboxed fetcher with a hop limit |
-| `model_versions` unused | Metrics come from artifact metadata | Write a row per training run |
 | No authentication | Single-tenant by design | Add an auth layer before any multi-user exposure |
 | No E2E browser tests | Page tests mock HTTP | Playwright against the compose stack |
 | Extension UI untested | Needs a browser harness | `@web/test-runner` or Playwright |

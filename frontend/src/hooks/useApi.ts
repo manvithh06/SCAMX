@@ -7,6 +7,7 @@ export const queryKeys = {
   health: ['health'] as const,
   config: ['config'] as const,
   models: ['models'] as const,
+  modelHistory: ['models', 'history'] as const,
   analytics: (days: number) => ['analytics', days] as const,
   scans: (params: Record<string, unknown>) => ['scans', params] as const,
   scan: (id: string) => ['scan', id] as const,
@@ -37,6 +38,14 @@ export function useConfig() {
 
 export function useModels() {
   return useQuery({ queryKey: queryKeys.models, queryFn: api.models, staleTime: 5 * 60_000 });
+}
+
+export function useModelHistory() {
+  return useQuery({
+    queryKey: queryKeys.modelHistory,
+    queryFn: api.modelHistory,
+    staleTime: 5 * 60_000,
+  });
 }
 
 export function useAnalytics(days = 14) {

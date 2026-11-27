@@ -30,8 +30,8 @@ import {
   LoadingSkeleton,
   Tooltip,
 } from '@/components/ui/Primitives';
-import { useConfig, useHealth, useModels } from '@/hooks/useApi';
-import { percent } from '@/lib/utils';
+import { useConfig, useHealth, useModelHistory, useModels } from '@/hooks/useApi';
+import { formatDateTime, percent } from '@/lib/utils';
 import type { ModelStatus } from '@/types/api';
 
 export function SettingsPage() {
@@ -159,7 +159,7 @@ export function SettingsPage() {
             )}
             <p className="mt-4 text-2xs leading-relaxed text-slate-500">
               Individual scans can be deleted from their investigation page, which removes the scan,
-              its evidence and its indicator links.
+              its evidence and its indicator links, and recounts any indicator other scans share.
             </p>
           </>
         )}
@@ -184,6 +184,7 @@ export function SettingsPage() {
                 <p className="text-2xs leading-relaxed text-slate-400">{models.data.note}</p>
               </div>
             )}
+            <ModelHistoryTable />
           </div>
         )}
       </Card>
@@ -400,6 +401,65 @@ function ModelCard({ model }: { model: ModelStatus }) {
           </ul>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Every recorded version from `model_versions`, so a retrain never erases history. */
+function ModelHistoryTable() {
+  const history = useModelHistory();
+  if (history.isError) return <ApiErrorNotice error={history.error} compact />;
+  if (history.isLoading) return <LoadingSkeleton rows={3} />;
+  const versions = history.data?.versions ?? [];
+  if (versions.length === 0) return null;
+
+  const fmt = (value: unknown) => (typeof value === 'number' ? percent(value) : '-');
+
+  return (
+    <div>
+      <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        Version history
+      </h4>
+      <div className="overflow-x-auto rounded-lg border border-hairline">
+        <table className="w-full text-left text-2xs">
+          <caption className="sr-only">Recorded model versions and their test-split metrics</caption>
+          <thead className="bg-surface text-slate-500">
+            <tr>
+              <th scope="col" className="px-3 py-2 font-medium">Model</th>
+              <th scope="col" className="px-3 py-2 font-medium">Version</th>
+              <th scope="col" className="px-3 py-2 font-medium">Trained</th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">Precision</th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">Recall</th>
+              <th scope="col" className="px-3 py-2 text-right font-medium">Test rows</th>
+              <th scope="col" className="px-3 py-2 font-medium">Status</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-hairline">
+            {versions.map((v) => (
+              <tr key={`${v.kind}-${v.version}`} className="text-slate-300">
+                <td className="px-3 py-2 font-mono">{v.name}</td>
+                <td className="px-3 py-2 font-mono">{v.version}</td>
+                <td className="px-3 py-2">{formatDateTime(v.trained_at)}</td>
+                <td className="px-3 py-2 text-right font-mono">{fmt(v.metrics?.precision)}</td>
+                <td className="px-3 py-2 text-right font-mono">{fmt(v.metrics?.recall)}</td>
+                <td className="px-3 py-2 text-right font-mono">
+                  {v.test_rows?.toLocaleString() ?? '-'}
+                </td>
+                <td className="px-3 py-2">
+                  {v.is_active ? (
+                    <Badge tone="safe">serving</Badge>
+                  ) : v.artifact_present ? (
+                    <Badge tone="neutral">available</Badge>
+                  ) : (
+                    <Badge tone="unknown">file removed</Badge>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-2xs leading-relaxed text-slate-500">{history.data?.note}</p>
     </div>
   );
 }

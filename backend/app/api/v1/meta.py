@@ -13,6 +13,7 @@ from app.db.session import get_db
 from app.schemas.intelligence import (
     AnalyticsOverview,
     HealthResponse,
+    ModelHistoryResponse,
     ModelStatus,
     ModelStatusResponse,
     PublicConfig,
@@ -110,6 +111,30 @@ async def models_status() -> ModelStatusResponse:
             "ml/training. The URL model is split by registered domain, so its "
             "accuracy is lower - and more honest - than figures from random URL "
             "splits. See docs/MODELS.md."
+        ),
+    )
+
+
+@router.get(
+    "/models/history",
+    response_model=ModelHistoryResponse,
+    summary="Every model version this deployment has recorded",
+    description=(
+        "One row per trained version, mirrored at startup from the metadata the "
+        "training scripts wrote. Metrics are the held-out test figures from that "
+        "training run, copied verbatim. Versions whose artifact was later "
+        "removed are kept and flagged `artifact_present: false`."
+    ),
+)
+async def models_history(db: Session = Depends(get_db)) -> ModelHistoryResponse:
+    from app.services.model_version_service import list_model_versions
+
+    return ModelHistoryResponse(
+        versions=list_model_versions(db, get_settings().artifacts_path),
+        note=(
+            "Figures from different versions are only comparable when they were "
+            "measured on the same test split; check dataset_description and "
+            "split_strategy before comparing."
         ),
     )
 

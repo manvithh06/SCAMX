@@ -269,10 +269,12 @@ class CommunityReport(Base):
 
 
 class ModelVersion(Base):
-    """Registry of trained artifacts and their *measured* evaluation metrics.
+    """History of trained artifacts and their *measured* evaluation metrics.
 
-    Metrics are written by the training scripts from held-out test data. Nothing
-    writes to this table except training; the API only reads it.
+    Rows are mirrored at startup from the metadata sidecars the training
+    scripts write (see services/model_version_service.py); metrics are copied
+    verbatim from held-out test data. Rows outlive their artifact files, so the
+    table is a history of every version this deployment has seen.
     """
 
     __tablename__ = "model_versions"

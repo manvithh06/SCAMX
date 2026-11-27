@@ -3,6 +3,7 @@ import type {
   AnalyticsOverview,
   GraphResponse,
   HealthResponse,
+  ModelHistoryResponse,
   ModelStatusResponse,
   Page,
   PublicConfig,
@@ -239,6 +240,40 @@ export const analytics: AnalyticsOverview = {
   community_reports_pending: 1,
   data_scope:
     'All figures are aggregates of scans performed in this deployment. SCAMX does not display global or third-party threat statistics.',
+};
+
+export const modelHistory: ModelHistoryResponse = {
+  versions: [
+    {
+      kind: 'url_phishing',
+      name: 'url-hgb',
+      version: '1.0.0',
+      algorithm: 'HistGradientBoostingClassifier',
+      trained_at: '2026-11-27T09:10:18Z',
+      artifact_path: 'url_phishing_v1.0.0.joblib',
+      artifact_present: true,
+      dataset_description: 'fixture',
+      training_rows: 113627,
+      test_rows: 32639,
+      metrics: { precision: 0.842, recall: 0.655 },
+      is_active: true,
+    },
+    {
+      kind: 'url_phishing',
+      name: 'url-hgb',
+      version: '0.9.0',
+      algorithm: 'HistGradientBoostingClassifier',
+      trained_at: '2026-11-20T09:00:00Z',
+      artifact_path: 'url_phishing_v0.9.0.joblib',
+      artifact_present: false,
+      dataset_description: 'fixture',
+      training_rows: 100000,
+      test_rows: 30000,
+      metrics: { precision: 0.801, recall: 0.61 },
+      is_active: false,
+    },
+  ],
+  note: 'Figures from different versions are only comparable when they were measured on the same test split.',
 };
 
 export const models: ModelStatusResponse = {
