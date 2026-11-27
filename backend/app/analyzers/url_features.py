@@ -219,6 +219,8 @@ def extract_features(raw_url: str) -> UrlFeatures:
 
     try:
         parts = urlsplit(url)
+        # `.hostname` re-parses the netloc lazily and raises on malformed input,
+        # so it must be inside the guard rather than relying on urlsplit alone.
         host = (parts.hostname or "").lower()
     except ValueError:
         f.parse_ok = False
@@ -276,7 +278,13 @@ def extract_features(raw_url: str) -> UrlFeatures:
     f.has_ip_host = int(_is_ip_host(host))
     f.has_https = int(f.scheme == "https")
     f.has_at_symbol = int("@" in netloc or "@" in url.split("://", 1)[-1].split("/", 1)[0])
-    f.has_explicit_port = int(parts.port is not None)
+    # Same lazy-parse hazard as `.hostname`: a netloc like `host:popUp('`
+    # raises here. A malformed port is itself worth noting.
+    try:
+        f.has_explicit_port = int(parts.port is not None)
+    except ValueError:
+        f.has_explicit_port = 1
+
     f.has_double_slash_in_path = int("//" in path)
     f.is_shortener = int(f.registered_domain in URL_SHORTENERS)
     f.suspicious_tld = int(ext.suffix.split(".")[-1] in SUSPICIOUS_TLDS if ext.suffix else 0)

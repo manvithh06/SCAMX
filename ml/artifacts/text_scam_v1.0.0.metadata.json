@@ -1,0 +1,389 @@
+{
+  "kind": "text_scam",
+  "name": "text-tfidf-logreg",
+  "version": "1.0.0",
+  "algorithm": "TfidfVectorizer + CalibratedClassifierCV(LogisticRegression)",
+  "predicts": "P(unsolicited bulk message / spam)",
+  "does_not_predict": "P(financial fraud) - see docs/MODELS.md",
+  "trained_at": "2026-11-27T08:07:18.883015+00:00",
+  "dataset_description": "UCI SMS Spam Collection (5,574 English SMS, ham/spam). Collected around 2011 from UK/Singapore sources. Labels denote unsolicited bulk messaging, not fraud, so the model output is P(spam) and is combined with rule-based fraud cues by the risk engine rather than used as a fraud score.",
+  "dataset_file": "SMSSpamCollection",
+  "rows_total": 5158,
+  "training_rows": 3507,
+  "validation_rows": 619,
+  "test_rows": 1032,
+  "vocabulary_size": 8624,
+  "split_strategy": "stratified random split, exact duplicates removed first",
+  "positive_label": "spam",
+  "decision_threshold": 0.5,
+  "metrics": {
+    "accuracy": 0.9864,
+    "precision": 0.975,
+    "recall": 0.9141,
+    "f1": 0.9435,
+    "confusion_matrix": {
+      "labels": [
+        "ham",
+        "spam"
+      ],
+      "matrix": [
+        [
+          901,
+          3
+        ],
+        [
+          11,
+          117
+        ]
+      ],
+      "true_negative": 901,
+      "false_positive": 3,
+      "false_negative": 11,
+      "true_positive": 117
+    },
+    "false_positive_rate": 0.0033,
+    "false_negative_rate": 0.0859,
+    "support": {
+      "negative": 904,
+      "positive": 128
+    },
+    "roc_auc": 0.9978,
+    "average_precision": 0.988
+  },
+  "validation_metrics": {
+    "accuracy": 0.9838,
+    "precision": 0.9589,
+    "recall": 0.9091,
+    "f1": 0.9333,
+    "confusion_matrix": {
+      "labels": [
+        "ham",
+        "spam"
+      ],
+      "matrix": [
+        [
+          539,
+          3
+        ],
+        [
+          7,
+          70
+        ]
+      ],
+      "true_negative": 539,
+      "false_positive": 3,
+      "false_negative": 7,
+      "true_positive": 70
+    },
+    "false_positive_rate": 0.0055,
+    "false_negative_rate": 0.0909,
+    "support": {
+      "negative": 542,
+      "positive": 77
+    },
+    "roc_auc": 0.9919,
+    "average_precision": 0.9659
+  },
+  "top_terms": {
+    "spam": [
+      {
+        "term": "__num__",
+        "weight": 9.8163
+      },
+      {
+        "term": "__phone__",
+        "weight": 9.7765
+      },
+      {
+        "term": "to __num__",
+        "weight": 5.2506
+      },
+      {
+        "term": "__url__",
+        "weight": 5.0834
+      },
+      {
+        "term": "__num__ __num__",
+        "weight": 4.9656
+      },
+      {
+        "term": "text",
+        "weight": 4.6456
+      },
+      {
+        "term": "call",
+        "weight": 4.3804
+      },
+      {
+        "term": "call __phone__",
+        "weight": 4.3737
+      },
+      {
+        "term": "free",
+        "weight": 4.29
+      },
+      {
+        "term": "txt",
+        "weight": 4.0573
+      },
+      {
+        "term": "reply",
+        "weight": 3.9115
+      },
+      {
+        "term": "your",
+        "weight": 3.8878
+      },
+      {
+        "term": "to",
+        "weight": 3.8603
+      },
+      {
+        "term": "mobile",
+        "weight": 3.2747
+      },
+      {
+        "term": "stop",
+        "weight": 3.1078
+      },
+      {
+        "term": "sms",
+        "weight": 2.8769
+      },
+      {
+        "term": "new",
+        "weight": 2.7628
+      },
+      {
+        "term": "from",
+        "weight": 2.7201
+      },
+      {
+        "term": "tones",
+        "weight": 2.716
+      },
+      {
+        "term": "service",
+        "weight": 2.677
+      },
+      {
+        "term": "with",
+        "weight": 2.6302
+      },
+      {
+        "term": "now",
+        "weight": 2.575
+      },
+      {
+        "term": "win",
+        "weight": 2.5512
+      },
+      {
+        "term": "for",
+        "weight": 2.4933
+      },
+      {
+        "term": "ringtone",
+        "weight": 2.4815
+      }
+    ],
+    "ham": [
+      {
+        "term": "my",
+        "weight": -2.7324
+      },
+      {
+        "term": "me",
+        "weight": -2.5645
+      },
+      {
+        "term": "but",
+        "weight": -1.6515
+      },
+      {
+        "term": "gt",
+        "weight": -1.5947
+      },
+      {
+        "term": "lt",
+        "weight": -1.5795
+      },
+      {
+        "term": "ok",
+        "weight": -1.5775
+      },
+      {
+        "term": "got",
+        "weight": -1.5708
+      },
+      {
+        "term": "can",
+        "weight": -1.4993
+      },
+      {
+        "term": "then",
+        "weight": -1.4841
+      },
+      {
+        "term": "at",
+        "weight": -1.4253
+      },
+      {
+        "term": "that",
+        "weight": -1.4109
+      },
+      {
+        "term": "lt gt",
+        "weight": -1.4107
+      },
+      {
+        "term": "lor",
+        "weight": -1.3406
+      },
+      {
+        "term": "work",
+        "weight": -1.3066
+      },
+      {
+        "term": "its",
+        "weight": -1.2971
+      },
+      {
+        "term": "da",
+        "weight": -1.2891
+      },
+      {
+        "term": "he",
+        "weight": -1.2715
+      },
+      {
+        "term": "when",
+        "weight": -1.2553
+      },
+      {
+        "term": "still",
+        "weight": -1.1862
+      },
+      {
+        "term": "good",
+        "weight": -1.1834
+      },
+      {
+        "term": "home",
+        "weight": -1.1811
+      },
+      {
+        "term": "oh",
+        "weight": -1.1556
+      },
+      {
+        "term": "not",
+        "weight": -1.1535
+      },
+      {
+        "term": "come",
+        "weight": -1.1233
+      },
+      {
+        "term": "was",
+        "weight": -1.094
+      }
+    ]
+  },
+  "error_analysis": {
+    "false_positives": [
+      {
+        "item": ", ow u dey.i paid 60,400thousad.i told  u would call .",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.9502
+      },
+      {
+        "item": "HEY DAS COOL... IKNOW ALL 2 WELLDA PERIL OF STUDENTFINANCIAL CRISIS!SPK 2 U L8R.",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.7949
+      },
+      {
+        "item": "Your bill at 3 is \u00c2\u00a333.65 so thats not bad!",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.6173
+      }
+    ],
+    "false_negatives": [
+      {
+        "item": "Hi this is Amy, we will be sending you a free phone number in a couple of days, which will give you an access to all the adult parties...",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.0333
+      },
+      {
+        "item": "dating:i have had two of these. Only started after i sent a text to talk sport radio last week. Any connection do you think or coincidence?",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.039
+      },
+      {
+        "item": "Babe: U want me dont u baby! Im nasty and have a thing 4 filthyguys. Fancy a rude time with a sexy bitch. How about we go slo n hard! Txt XXX SLO(4msgs)",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.158
+      },
+      {
+        "item": "thesmszone.com lets you send free anonymous and masked messages..im sending this message from there..do you see the potential for abuse???",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.1654
+      },
+      {
+        "item": "Monthly password for wap. mobsi.com is 391784. Use your wap phone not PC.",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.2412
+      },
+      {
+        "item": "Cashbin.co.uk (Get lots of cash this weekend!) www.cashbin.co.uk Dear Welcome to the weekend We have got our biggest and best EVER cash give away!! These..",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.3223
+      },
+      {
+        "item": "Sorry! U can not unsubscribe yet. THE MOB offer package has a min term of 54 weeks> pls resubmit request after expiry. Reply THEMOB HELP 4 more info",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.3609
+      },
+      {
+        "item": "Sorry I missed your call let's talk when you have the time. I'm on 07090201529",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.3642
+      },
+      {
+        "item": "LookAtMe!: Thanks for your purchase of a video clip from LookAtMe!, you've been charged 35p. Think you can do better? Why not send a video in a MMSto 32323.",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.4311
+      },
+      {
+        "item": "SMS. ac JSco: Energy is high, but u may not know where 2channel it. 2day ur leadership skills r strong. Psychic? Reply ANS w/question. End? Reply END JSCO",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.4538
+      }
+    ]
+  },
+  "fit_seconds": 0.24,
+  "environment": {
+    "python": "3.11.18",
+    "scikit_learn": "1.6.0",
+    "numpy": "2.2.1"
+  },
+  "limitations": [
+    "Labels are spam/ham, not fraud/legitimate. A high score means 'looks like unsolicited bulk messaging', which includes ordinary marketing.",
+    "Corpus is English and ~2011-era UK/Singapore SMS. It contains no UPI, KYC, digital-arrest or Indian-courier lures; those are covered by the rule engine, whose coverage is not measured by these metrics.",
+    "No Hindi or Kannada training data. The pipeline accepts other languages but accuracy on them is unmeasured and assumed poor.",
+    "Messages shorter than ~25 characters carry little signal; the risk engine reports INSUFFICIENT_EVIDENCE rather than guessing."
+  ]
+}

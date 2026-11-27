@@ -1,0 +1,476 @@
+{
+  "kind": "url_phishing",
+  "name": "url-hgb",
+  "version": "1.0.0",
+  "algorithm": "HistGradientBoostingClassifier",
+  "feature_schema_version": "1.0.0",
+  "feature_names": [
+    "url_length",
+    "host_length",
+    "registered_domain_length",
+    "path_length",
+    "query_length",
+    "num_subdomains",
+    "num_dots",
+    "num_hyphens_host",
+    "num_digits_host",
+    "num_path_segments",
+    "num_query_params",
+    "tld_length",
+    "longest_host_token",
+    "digit_ratio_host",
+    "host_entropy",
+    "has_ip_host",
+    "is_punycode",
+    "has_https",
+    "has_at_symbol",
+    "has_explicit_port",
+    "has_double_slash_in_path",
+    "is_shortener",
+    "suspicious_tld",
+    "num_suspicious_chars",
+    "num_encoded_chars",
+    "num_suspicious_keywords",
+    "keyword_in_subdomain",
+    "has_long_hex_run",
+    "has_embedded_url"
+  ],
+  "trained_at": "2026-11-27T08:10:03.615823+00:00",
+  "dataset_description": "url_data_mega_deep_learning.csv (incertum/cyber-matrix-ai): 194,798 URLs labelled benign(0)/malicious(1), class-balanced, with full paths present in both classes. URLs carry no scheme, so the has_https feature is constant in training and the model learns nothing from it - scheme is handled by the risk engine as a transparent heuristic note instead.",
+  "dataset_file": "url_labeled_mega.csv",
+  "rows_total": 170501,
+  "training_rows": 115315,
+  "validation_rows": 20898,
+  "test_rows": 34288,
+  "distinct_domains": 63224,
+  "split_strategy": "GroupShuffleSplit over registered domain (no shared domains)",
+  "positive_label": "malicious",
+  "decision_threshold": 0.5572,
+  "threshold_selection": "Chosen on the validation split to hold the false-positive rate at ~10%. The API uses the continuous probability; this threshold only gates the 'model flagged this URL' evidence item.",
+  "metrics": {
+    "accuracy": 0.7983,
+    "precision": 0.8232,
+    "recall": 0.6935,
+    "f1": 0.7528,
+    "confusion_matrix": {
+      "labels": [
+        "benign",
+        "malicious"
+      ],
+      "matrix": [
+        [
+          16842,
+          2261
+        ],
+        [
+          4654,
+          10531
+        ]
+      ],
+      "true_negative": 16842,
+      "false_positive": 2261,
+      "false_negative": 4654,
+      "true_positive": 10531
+    },
+    "false_positive_rate": 0.1184,
+    "false_negative_rate": 0.3065,
+    "support": {
+      "negative": 19103,
+      "positive": 15185
+    },
+    "roc_auc": 0.8803,
+    "average_precision": 0.865
+  },
+  "metrics_at_default_threshold": {
+    "accuracy": 0.8026,
+    "precision": 0.7997,
+    "recall": 0.7395,
+    "f1": 0.7684,
+    "confusion_matrix": {
+      "labels": [
+        "benign",
+        "malicious"
+      ],
+      "matrix": [
+        [
+          16290,
+          2813
+        ],
+        [
+          3955,
+          11230
+        ]
+      ],
+      "true_negative": 16290,
+      "false_positive": 2813,
+      "false_negative": 3955,
+      "true_positive": 11230
+    },
+    "false_positive_rate": 0.1473,
+    "false_negative_rate": 0.2605,
+    "support": {
+      "negative": 19103,
+      "positive": 15185
+    },
+    "roc_auc": 0.8803,
+    "average_precision": 0.865
+  },
+  "validation_metrics": {
+    "accuracy": 0.8153,
+    "precision": 0.8358,
+    "recall": 0.6989,
+    "f1": 0.7612,
+    "confusion_matrix": {
+      "labels": [
+        "benign",
+        "malicious"
+      ],
+      "matrix": [
+        [
+          10886,
+          1209
+        ],
+        [
+          2651,
+          6152
+        ]
+      ],
+      "true_negative": 10886,
+      "false_positive": 1209,
+      "false_negative": 2651,
+      "true_positive": 6152
+    },
+    "false_positive_rate": 0.1,
+    "false_negative_rate": 0.3011,
+    "support": {
+      "negative": 12095,
+      "positive": 8803
+    },
+    "roc_auc": 0.8938,
+    "average_precision": 0.8735
+  },
+  "validation_metrics_at_default_threshold": {
+    "accuracy": 0.8212,
+    "precision": 0.8127,
+    "recall": 0.7478,
+    "f1": 0.7789,
+    "confusion_matrix": {
+      "labels": [
+        "benign",
+        "malicious"
+      ],
+      "matrix": [
+        [
+          10578,
+          1517
+        ],
+        [
+          2220,
+          6583
+        ]
+      ],
+      "true_negative": 10578,
+      "false_positive": 1517,
+      "false_negative": 2220,
+      "true_positive": 6583
+    },
+    "false_positive_rate": 0.1254,
+    "false_negative_rate": 0.2522,
+    "support": {
+      "negative": 12095,
+      "positive": 8803
+    },
+    "roc_auc": 0.8938,
+    "average_precision": 0.8735
+  },
+  "feature_importance": {
+    "kind": "permutation_importance_roc_auc_drop",
+    "measured_on": "validation split sample",
+    "ranked": [
+      {
+        "feature": "url_length",
+        "value": 0.090307,
+        "std": 0.002705
+      },
+      {
+        "feature": "registered_domain_length",
+        "value": 0.081866,
+        "std": 0.002485
+      },
+      {
+        "feature": "num_path_segments",
+        "value": 0.079541,
+        "std": 0.000754
+      },
+      {
+        "feature": "path_length",
+        "value": 0.069509,
+        "std": 0.002264
+      },
+      {
+        "feature": "query_length",
+        "value": 0.04981,
+        "std": 0.002174
+      },
+      {
+        "feature": "tld_length",
+        "value": 0.04768,
+        "std": 0.00204
+      },
+      {
+        "feature": "num_suspicious_chars",
+        "value": 0.03767,
+        "std": 0.000755
+      },
+      {
+        "feature": "num_suspicious_keywords",
+        "value": 0.030175,
+        "std": 0.001477
+      },
+      {
+        "feature": "has_long_hex_run",
+        "value": 0.025268,
+        "std": 0.001387
+      },
+      {
+        "feature": "num_dots",
+        "value": 0.023378,
+        "std": 0.002347
+      },
+      {
+        "feature": "num_query_params",
+        "value": 0.012162,
+        "std": 0.000823
+      },
+      {
+        "feature": "suspicious_tld",
+        "value": 0.008285,
+        "std": 0.00044
+      },
+      {
+        "feature": "longest_host_token",
+        "value": 0.007869,
+        "std": 0.000246
+      },
+      {
+        "feature": "host_entropy",
+        "value": 0.006872,
+        "std": 0.000797
+      },
+      {
+        "feature": "digit_ratio_host",
+        "value": 0.004943,
+        "std": 0.000767
+      },
+      {
+        "feature": "num_encoded_chars",
+        "value": 0.003361,
+        "std": 0.000516
+      },
+      {
+        "feature": "num_hyphens_host",
+        "value": 0.003281,
+        "std": 0.000488
+      },
+      {
+        "feature": "has_ip_host",
+        "value": 0.002899,
+        "std": 0.000473
+      },
+      {
+        "feature": "host_length",
+        "value": 0.002071,
+        "std": 0.000193
+      },
+      {
+        "feature": "has_explicit_port",
+        "value": 0.001321,
+        "std": 0.000469
+      },
+      {
+        "feature": "num_digits_host",
+        "value": 0.001269,
+        "std": 0.000306
+      },
+      {
+        "feature": "is_shortener",
+        "value": 0.000881,
+        "std": 0.00019
+      },
+      {
+        "feature": "is_punycode",
+        "value": 1.2e-05,
+        "std": 1e-05
+      },
+      {
+        "feature": "has_double_slash_in_path",
+        "value": 5e-06,
+        "std": 4.1e-05
+      },
+      {
+        "feature": "num_subdomains",
+        "value": -0.0,
+        "std": 5e-06
+      },
+      {
+        "feature": "has_https",
+        "value": 0.0,
+        "std": 0.0
+      },
+      {
+        "feature": "has_at_symbol",
+        "value": 0.0,
+        "std": 0.0
+      },
+      {
+        "feature": "keyword_in_subdomain",
+        "value": 0.0,
+        "std": 0.0
+      },
+      {
+        "feature": "has_embedded_url",
+        "value": 0.0,
+        "std": 0.0
+      }
+    ]
+  },
+  "error_analysis": {
+    "false_positives": [
+      {
+        "item": "121.97.216.184/bacdocs/Bid%20Results",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.9974
+      },
+      {
+        "item": "sydneyairport.com.au/find/service-categories/service-listing.aspx?cat={04D13736-98AC-46E3-A0B9-D6A01DD07059}",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.9958
+      },
+      {
+        "item": "panificadoransfatima.com.br/eventos",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.9948
+      },
+      {
+        "item": "addthis.com/oexchange/0.8/forward/facebook/offer?url=www.newsbusters.org/blogs/nb/tom-blumer/2017/03/20/aps-steve-peoples-promotes-meetupcoms-all-move-resistance&pubid=ra-5310064579a0620a",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.9919
+      },
+      {
+        "item": "czu.cz/cs/?webcoreRegion-main-widgetb2eb7349035754953b57a32e2841bda5-cm=03&webcoreRegion-main-widgetb2eb7349035754953b57a32e2841bda5-cy=2017&do=webcoreRegion-main-widgetb2eb7349035754953b57a32e2841bda",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.9889
+      },
+      {
+        "item": "101bestandroidapps.com/ajax/ratings/4/3861/73.212.201.171/5/aa32036dd72dcc6d0a3c99fbdeda889ff3b34fc6/0",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.9876
+      },
+      {
+        "item": "101bestandroidapps.com/ajax/ratings/5/3463/73.212.201.171/5/aa32036dd72dcc6d0a3c99fbdeda889ff3b34fc6/0",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.9876
+      },
+      {
+        "item": "williamlong.info/google",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.9874
+      },
+      {
+        "item": "36regimentra.org.uk/id35.htm",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.9844
+      },
+      {
+        "item": "yourcialis.top/purchase-cialis",
+        "true_label": 0,
+        "predicted": 1,
+        "probability": 0.9843
+      }
+    ],
+    "false_negatives": [
+      {
+        "item": "campsiecom/dropbox/dropbox/dropbox/index.php",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.0022
+      },
+      {
+        "item": "http:/www.vianney-riotte.info/blog/coupons",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.0027
+      },
+      {
+        "item": "copy.com/jYwMk6zWZzdUCuBr/Hot-Report%26Photos.rar?download=1",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.0045
+      },
+      {
+        "item": "\\/telekom\\/(telekom_deutschland_gmbh|vodafone_onlinerechnung)$",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.0051
+      },
+      {
+        "item": "bjcurio.com/js/index.htm?ref=http%3A%2F%2Fhxxp:%2Ffwhszkgus.battle.net%2Fd3%2Fen%2Findex&amp;app=com-d3",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.008
+      },
+      {
+        "item": "olx.com.br/rio-de-janeiro-e-regiao/procuro-emprego/atencao-empresas-268931913?xtmc=bndes&amp;xtnp=1&amp;xtcr=10",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.0081
+      },
+      {
+        "item": "me.com/familienholmen/hjemmesidefinalny/Forside.html",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.0089
+      },
+      {
+        "item": "copy.com/bQPNqJRMjZpnKf4R/Attachments.rar?download=1",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.0094
+      },
+      {
+        "item": "xn--21-6kcee1baxgtb4bfi.xn--p1ai/7nWYjUm09d/yrQN5AZXFI3kqb.php",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.0099
+      },
+      {
+        "item": "copy.com/fC2na4YLrpbYDj6G/Secret_Report.rar?download=1",
+        "true_label": 1,
+        "predicted": 0,
+        "probability": 0.0102
+      }
+    ]
+  },
+  "fit_seconds": 2.59,
+  "environment": {
+    "python": "3.11.18",
+    "scikit_learn": "1.6.0",
+    "numpy": "2.2.1"
+  },
+  "limitations": [
+    "Training URLs carry no scheme, so HTTPS presence contributes nothing to the model. The risk engine treats scheme as context, not safety.",
+    "The corpus is predominantly non-Indian and skews to older phishing campaigns; performance on current India-specific lures is unmeasured.",
+    "Probabilities are not calibrated. Treat the output as a ranking signal, not a literal likelihood.",
+    "Metrics are measured on domain-disjoint held-out URLs from the same corpus, which is still optimistic relative to live traffic.",
+    "Accuracy is materially lower than figures commonly quoted for URL phishing models because those are usually measured on random URL splits, where the same domain appears in train and test. Grouping by registered domain removes that memorisation and is the honest number."
+  ]
+}
