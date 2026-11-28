@@ -3,16 +3,17 @@
  *
  * The hero CTA is a working scanner, not a screenshot: a visitor can paste a
  * link and get a real verdict before reading anything else. Until they do, the
- * right-hand column shows a clearly labelled specimen of the report format.
+ * right-hand column shows the scan-feed visual (components/landing/ScanFeed).
  * Claims on this page are limited to what the product does - there are no
  * invented user counts, no "threats blocked" ticker, and every accuracy figure
  * links to the Settings page where its measurement method is stated.
  */
 import { ArrowRight, ArrowUpRight, Github, Minus } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ScanFeed } from '@/components/landing/ScanFeed';
 import { VERDICT_META, VerdictBadge } from '@/components/report/Verdict';
-import { ThemeToggle, Wordmark } from '@/components/ui/Brand';
+import { Wordmark } from '@/components/ui/Brand';
 import { ApiErrorNotice } from '@/components/ui/ApiErrorNotice';
 import { Button, Spinner } from '@/components/ui/Primitives';
 import { UntrustedText } from '@/components/ui/UntrustedText';
@@ -89,6 +90,15 @@ export function LandingPage() {
   const navigate = useNavigate();
   const scan = useScanMutation((value: string) => api.scanUrl(value));
 
+  // Keep overscroll and the area below short pages on the landing palette.
+  useEffect(() => {
+    const previous = document.body.style.backgroundColor;
+    document.body.style.backgroundColor = 'rgb(6 13 10)';
+    return () => {
+      document.body.style.backgroundColor = previous;
+    };
+  }, []);
+
   const run = (value = url) => {
     const target = value.trim();
     if (!target) return;
@@ -98,7 +108,9 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas">
+    // The landing page always uses the dark "phosphor" palette, whatever the
+    // app theme: the tokens are scoped to this subtree by data-theme.
+    <div data-theme="dark" className="min-h-screen bg-canvas text-slate-200" style={{ colorScheme: 'dark' }}>
       {/* Header */}
       <header className="sticky top-0 z-20 border-b border-hairline bg-canvas/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 sm:px-8">
@@ -126,7 +138,6 @@ export function LandingPage() {
             >
               <Github className="h-4 w-4" strokeWidth={1.6} />
             </a>
-            <ThemeToggle />
             <Link to="/dashboard" className="ml-2">
               <Button size="sm">
                 Open app
@@ -210,8 +221,8 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Result column: the live result, or a labelled specimen. */}
-          <div className="lg:pt-6">
+          {/* Result column: the scan feed until a live result replaces it. */}
+          <div className="lg:pt-4">
             {scan.isError ? (
               <ApiErrorNotice error={scan.error} />
             ) : scan.isPending ? (
@@ -219,7 +230,7 @@ export function LandingPage() {
             ) : result ? (
               <ResultCard result={result} onOpen={() => navigate(`/investigations/${result.id}`)} />
             ) : (
-              <SpecimenCard />
+              <ScanFeed />
             )}
           </div>
         </div>
@@ -261,40 +272,40 @@ export function LandingPage() {
       </section>
 
       {/* Accuracy */}
-      <section id="accuracy" className="scroll-mt-16 border-t border-hairline bg-slate-50 text-slate-950">
+      <section id="accuracy" className="scroll-mt-16 border-t border-hairline bg-brand-50 text-slate-100">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
             <div>
-              <p className="font-mono text-2xs font-medium uppercase tracking-[0.08em] text-slate-600">
+              <p className="font-mono text-2xs font-medium uppercase tracking-[0.08em] text-brand-300">
                 Measured, never asserted
               </p>
               <h2 className="mt-4 font-serif text-[2.25rem] leading-[1.08] tracking-[-0.015em] text-balance">
                 The honest number is lower. It is also the one you can trust.
               </h2>
-              <p className="mt-5 text-sm leading-relaxed text-slate-700 text-pretty">
+              <p className="mt-5 text-sm leading-relaxed text-slate-400 text-pretty">
                 Published phishing detectors often claim 95% or more, usually on a random split
                 where the same domain sits in training and test. SCAMX splits by registered domain,
                 so the model is never scored on a domain it has already seen.
               </p>
               <Link
                 to="/settings"
-                className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium underline decoration-slate-600 underline-offset-4 hover:decoration-current"
+                className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-slate-100 underline decoration-brand-400/60 underline-offset-4 hover:decoration-current"
               >
                 Methodology and model history
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <dl className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-xl bg-slate-700/40">
+            <dl className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-xl bg-rule/60">
               {[
                 ['0.877', 'ROC-AUC, URL model', 'held-out, split by domain'],
                 ['32,639', 'Test URLs', 'never seen in training'],
                 ['0.655', 'Recall', 'a third of malicious URLs are missed, which is why the model is capped'],
                 ['0.003', 'False-positive rate, text model', 'on 1,032 held-out messages'],
               ].map(([value, label, note]) => (
-                <div key={label} className="bg-slate-50 p-6">
-                  <dd className="font-serif text-[2.75rem] leading-none tabular-nums tracking-[-0.02em]">{value}</dd>
+                <div key={label} className="bg-brand-50 p-6">
+                  <dd className="font-serif text-[2.75rem] leading-none tabular-nums tracking-[-0.02em] text-brand-300">{value}</dd>
                   <dt className="mt-3 text-[0.8125rem] font-medium">{label}</dt>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{note}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">{note}</p>
                 </div>
               ))}
             </dl>
@@ -383,37 +394,6 @@ function ReportFrame({ caption, children }: { caption: string; children: React.R
       <div className="panel overflow-hidden">{children}</div>
       <figcaption className="mt-3 text-center text-xs text-slate-500">{caption}</figcaption>
     </figure>
-  );
-}
-
-function SpecimenCard() {
-  return (
-    <ReportFrame caption="Specimen of the report format, from the fictional demo corpus.">
-      <div className="border-b border-hairline px-6 py-4">
-        <UntrustedText as="p" mono clamp={1} className="text-slate-500">
-          http://sbi-kyc-verify.tk/account/update?id=aa11bb22cc33
-        </UntrustedText>
-      </div>
-      <div className="flex items-end justify-between gap-6 px-6 pt-6">
-        <div>
-          <VerdictBadge verdict="DANGEROUS" />
-          <p className="display mt-3 text-[1.75rem] leading-tight">{VERDICT_META.DANGEROUS.headline}</p>
-        </div>
-        <div className="text-right">
-          <p className="display text-[3.5rem] leading-none tabular-nums text-verdict-dangerous">97</p>
-          <p className="mt-1 font-mono text-[0.65rem] uppercase tracking-[0.1em] text-slate-500">risk / 100</p>
-        </div>
-      </div>
-      <ul className="mx-6 mt-5 divide-y divide-hairline border-t border-hairline">
-        <EvidenceLine weight={32} kind="observation" label="Hostname borrows the State Bank of India name" />
-        <EvidenceLine weight={12} kind="observation" label="Four credential words in the URL" />
-        <EvidenceLine weight={7} kind="inference" label="Top-level domain '.tk' is heavily abused" />
-        <EvidenceLine weight={0} kind="observation" label="Plain HTTP, noted as context only" />
-      </ul>
-      <div className="mt-4 border-t border-hairline bg-surface px-6 py-3.5 text-xs leading-relaxed text-slate-500">
-        The link was never opened. No WHOIS, DNS or threat-feed lookup was made.
-      </div>
-    </ReportFrame>
   );
 }
 

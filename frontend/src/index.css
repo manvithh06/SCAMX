@@ -15,7 +15,7 @@
  *
  * Two themes share one vocabulary. "Paper" (light) is the default: warm
  * off-white ground, near-black ink, hairline rules instead of heavy cards.
- * "Graphite" (dark) is the same system inverted, warm rather than navy.
+ * "Phosphor" (dark) is the same system on a green-black ground.
  * Values are bare RGB channels so Tailwind opacity modifiers work.
  *
  * The neutral ramp n-50 ... n-950 is semantic: low numbers are the strongest
@@ -66,47 +66,49 @@
     --mark-accent: 126 140 248;
   }
 
+  /* "Phosphor": near-black with a green cast, mint-phosphor accent. Verdict
+     colours stay distinct from the accent and always carry a label. */
   [data-theme='dark'] {
     color-scheme: dark;
 
-    --canvas: 19 18 16;
-    --surface: 25 24 22;
-    --elevated: 31 30 27;
-    --hairline: 45 43 39;
-    --rule: 66 63 57;
-    --ink: 244 242 236;
-    --paper: 19 18 16;
+    --canvas: 6 13 10;
+    --surface: 9 19 15;
+    --elevated: 12 25 19;
+    --hairline: 25 45 36;
+    --rule: 40 66 54;
+    --ink: 228 241 233;
+    --paper: 6 13 10;
     --shadow: 0 0 0;
 
-    --n-50: 250 249 245;
-    --n-100: 240 238 232;
-    --n-200: 226 223 216;
-    --n-300: 199 195 186;
-    --n-400: 164 160 150;
-    --n-500: 134 130 121;
-    --n-600: 106 102 94;
-    --n-700: 72 69 63;
-    --n-800: 52 50 46;
-    --n-900: 34 33 30;
-    --n-950: 19 18 16;
+    --n-50: 238 247 241;
+    --n-100: 224 238 229;
+    --n-200: 206 224 213;
+    --n-300: 172 194 181;
+    --n-400: 136 160 146;
+    --n-500: 106 131 117;
+    --n-600: 80 104 91;
+    --n-700: 52 74 63;
+    --n-800: 36 55 46;
+    --n-900: 20 35 28;
+    --n-950: 6 13 10;
 
-    --brand-50: 30 33 58;
-    --brand-100: 38 42 76;
-    --brand-200: 196 202 255;
-    --brand-300: 170 180 255;
-    --brand-400: 146 158 252;
-    --brand-500: 140 153 250;
-    --brand-600: 116 130 240;
-    --brand-700: 96 110 220;
-    --brand-800: 76 88 190;
-    --brand-900: 56 66 150;
+    --brand-50: 11 30 21;
+    --brand-100: 15 42 29;
+    --brand-200: 186 247 211;
+    --brand-300: 150 240 188;
+    --brand-400: 118 231 166;
+    --brand-500: 96 220 150;
+    --brand-600: 66 194 124;
+    --brand-700: 46 160 100;
+    --brand-800: 32 120 75;
+    --brand-900: 20 80 50;
 
-    --safe: 92 196 140;
-    --suspicious: 232 176 72;
-    --dangerous: 246 118 98;
-    --unknown: 150 146 138;
+    --safe: 74 196 128;
+    --suspicious: 236 184 76;
+    --dangerous: 250 116 94;
+    --unknown: 140 158 148;
 
-    --mark-accent: 44 62 190;
+    --mark-accent: 30 140 84;
   }
 
   * {
@@ -191,6 +193,34 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* --- Landing "scan feed" motion -------------------------------------------
+ * Slow and low-contrast on purpose: a drift you notice after a few seconds,
+ * one scan beam, film grain. Nothing flashes. All of it stops under
+ * prefers-reduced-motion (rule below). */
+@keyframes feed-drift {
+  from { transform: scale(1.08) translate3d(0, 0, 0); }
+  to { transform: scale(1.16) translate3d(-2.5%, -1.5%, 0); }
+}
+@keyframes feed-scan {
+  from { transform: translateY(0); }
+  to { transform: translateY(440%); }
+}
+@keyframes feed-grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -3%); }
+  75% { transform: translate(-1%, -2%); }
+  100% { transform: translate(3%, 1%); }
+}
+@keyframes feed-blink {
+  0%, 55% { opacity: 1; }
+  56%, 100% { opacity: 0.15; }
+}
+.feed-drift { animation: feed-drift 26s ease-in-out infinite alternate; }
+.feed-scan { animation: feed-scan 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+.feed-grain { animation: feed-grain 0.9s steps(4) infinite; }
+.feed-blink { animation: feed-blink 1.6s steps(1) infinite; }
 
 /* Respect the OS reduced-motion setting: disable transforms and animation
    rather than merely shortening them. */
