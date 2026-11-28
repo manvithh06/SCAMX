@@ -127,6 +127,32 @@ DEMO_SMS: list[tuple[str, str]] = [
         "https://www.myntra.com/sale. Reply STOP to opt out.",
         "MARKETING: unsolicited but not fraud. Must not be escalated.",
     ),
+    # --- Hindi, Kannada and romanised Hindi ---
+    (
+        "प्रिय ग्राहक, आपका SBI केवाईसी अपडेट लंबित है। आपका खाता आज ही ब्लॉक हो "
+        "जाएगा। तुरंत इस लिंक पर क्लिक करें: http://sbi-kyc-verify.tk/update",
+        "HINDI KYC lure: same link as the English one, so the graph links them.",
+    ),
+    (
+        "ನಾನು ಸಿಬಿಐ ಅಧಿಕಾರಿ. ನಿಮ್ಮ ಹೆಸರಿನ ಪಾರ್ಸೆಲ್‌ನಲ್ಲಿ ಡ್ರಗ್ಸ್ ಸಿಕ್ಕಿದೆ, ನಿಮ್ಮ ವಿರುದ್ಧ "
+        "ಪ್ರಕರಣ ದಾಖಲಾಗಿದೆ. ಯಾರಿಗೂ ತಿಳಿಸಬೇಡಿ, ಕರೆಯಲ್ಲಿಯೇ ಇರಿ. ಪರಿಶೀಲನೆಗಾಗಿ ₹50,000 ವರ್ಗಾಯಿಸಿ.",
+        "KANNADA digital arrest: threat, secrecy and payment, no link.",
+    ),
+    (
+        "Aapka parcel customs par ruka hai. Redelivery ke liye Rs 25 fees turant "
+        "pay karein: http://indiapost-redeliver.top/pay",
+        "HINGLISH courier fee: romanised Hindi, same link as the English one.",
+    ),
+    (
+        "लॉगिन के लिए आपका OTP 483920 है। यह 10 मिनट के लिए मान्य है। OTP किसी के "
+        "साथ साझा न करें।",
+        "LEGITIMATE Hindi OTP: negation follows the verb, must stay SAFE.",
+    ),
+    (
+        "ಲಾಗಿನ್‌ಗಾಗಿ ನಿಮ್ಮ OTP 483920. ಇದು 10 ನಿಮಿಷಗಳವರೆಗೆ ಮಾನ್ಯವಾಗಿರುತ್ತದೆ. ನಿಮ್ಮ OTP "
+        "ಅನ್ನು ಯಾರೊಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ.",
+        "LEGITIMATE Kannada OTP: negative imperative, must stay SAFE.",
+    ),
 ]
 
 PHISHING_EMAIL = """From: "SBI Alerts <alerts@sbi.co.in>" <noreply@sbi-secure-verify.tk>

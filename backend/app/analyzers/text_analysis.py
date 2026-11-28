@@ -12,12 +12,15 @@ that evidence must be able to pull a score *down*.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
+from app.analyzers.language import LanguageInfo, detect_language, normalize_indic_digits
+from app.analyzers.lexicon_indic import EXTRA_EXCLUDES, RULE_CUES, flatten
 from app.analyzers.matching import search as _search
 from app.analyzers.scam_categories import ScamCategory, classify_categories
 
-RULES_VERSION = "1.0.0"
+# 1.1.0: Hindi, Kannada and romanised-Hindi cue sets.
+RULES_VERSION = "1.1.0"
 
 
 @dataclass(slots=True)
@@ -42,6 +45,7 @@ class TextAnalysis:
     rule_score: float = 0.0
     char_count: int = 0
     notes: list[str] = field(default_factory=list)
+    language: LanguageInfo = field(default_factory=lambda: detect_language(""))
 
 
 @dataclass(frozen=True, slots=True)
@@ -308,6 +312,26 @@ _NEGATIVE_RULES: tuple[_Rule, ...] = (
 )
 
 
+def _with_indic_cues(rules: tuple[_Rule, ...]) -> tuple[_Rule, ...]:
+    """Attach the Hindi, Kannada and romanised-Hindi cues to each rule.
+
+    The cues share the rule's code, weight and family, so a Hindi credential
+    request is scored exactly like an English one.
+    """
+    return tuple(
+        replace(
+            rule,
+            patterns=rule.patterns + flatten(RULE_CUES, rule.code),
+            exclude_if_contains=rule.exclude_if_contains + EXTRA_EXCLUDES.get(rule.code, ()),
+        )
+        for rule in rules
+    )
+
+
+_POSITIVE_RULES = _with_indic_cues(_POSITIVE_RULES)
+_NEGATIVE_RULES = _with_indic_cues(_NEGATIVE_RULES)
+
+
 _CAPS_RE = re.compile(r"[A-Z]")
 _ALPHA_RE = re.compile(r"[A-Za-z]")
 
@@ -342,8 +366,10 @@ def _apply(rules: tuple[_Rule, ...], text: str) -> list[TextSignal]:
 
 def analyze_text(text: str) -> TextAnalysis:
     """Run every rule and the category taxonomy over a piece of text."""
-    content = (text or "").strip()
-    analysis = TextAnalysis(char_count=len(content))
+    # Devanagari and Kannada digits become ASCII so amounts, deadlines and
+    # phone numbers match the same patterns whatever script they arrive in.
+    content = normalize_indic_digits((text or "").strip())
+    analysis = TextAnalysis(char_count=len(content), language=detect_language(content))
     if not content:
         analysis.notes.append("No text was supplied or extracted.")
         return analysis

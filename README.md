@@ -50,7 +50,7 @@ npm run dev                                 # http://localhost:5173
 Then optionally load the demo corpus and open the app:
 
 ```bash
-.venv/bin/python scripts/seed_demo.py       # 19 labelled fictional scans
+.venv/bin/python scripts/seed_demo.py       # 24 labelled fictional scans
 ```
 
 Open **http://localhost:5173**. API docs are at **http://localhost:8000/docs**.
@@ -80,8 +80,9 @@ there is one entry point and no CORS. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.m
 | **URL phishing detection** | 29 structural features + a trained classifier, plus transparent heuristics |
 | **Website DNA** | Brand-lookalike, homoglyph and punycode analysis against a 36-brand reference |
 | **SMS / email scam detection** | 14-category taxonomy weighted to Indian fraud patterns, with negation-aware matching |
+| **Hindi & Kannada** | Cue sets for Hindi (Devanagari), Kannada and romanised Hindi, with script-aware negation; the English model is not applied to native script |
 | **Email authenticity** | Display-name spoofing, reply-to mismatch, claimed SPF/DKIM/DMARC, link-text decoys |
-| **Screenshot intelligence** | OCR with a review step — you confirm the text before it is judged |
+| **Screenshot intelligence** | OCR in English, Hindi and Kannada, with a review step — you confirm the text before it is judged |
 | **AI scam investigator** | Evidence-grounded explanations; deterministic by default, optional LLM |
 | **Risk engine** | Documented, testable scoring with family caps and corroboration gates |
 | **Intelligence graph** | Indicators linked by evidence-typed edges, every one explained in words |
@@ -193,7 +194,7 @@ SCAMX/
 │   │   ├── api/v1/     endpoints
 │   │   └── db/         SQLAlchemy models (portable SQLite ↔ PostgreSQL)
 │   ├── alembic/        migrations
-│   └── tests/          217 tests
+│   └── tests/          268 tests
 ├── frontend/           React + TypeScript + Vite + Tailwind
 │   └── src/            8 routes, 58 tests
 ├── ml/
@@ -234,7 +235,7 @@ implementation to drift.
 ## Testing
 
 ```bash
-.venv/bin/python -m pytest          # 217 backend tests
+.venv/bin/python -m pytest          # 268 backend tests
 cd frontend && npm test             #  58 frontend tests
 node --test extension/test/         #  12 extension tests
 ```
@@ -275,9 +276,13 @@ no tool — people act on the reassurance.
 - **The text model is English and ~2011-era UK/Singapore SMS.** It contains no
   UPI, KYC or digital-arrest lures. Those are covered by the rule engine, whose
   coverage is *not* measured by the model's metrics.
-- **No Hindi or Kannada evaluation.** The pipeline accepts other languages and
-  is structured to add cue sets per language, but no multilingual performance
-  has been measured and none is claimed.
+- **Hindi and Kannada are rule-based, not measured.** The cue sets are checked
+  against a hand-written corpus of 27 fictional messages
+  (`backend/tests/test_multilingual.py`), which is a regression test, not an
+  accuracy figure. They have not had a native-speaker review. The English text
+  model is not applied to Devanagari or Kannada text, so a native-script scam
+  that uses only threats and urgency (no link, payment, OTP request or secrecy
+  instruction) tops out at SUSPICIOUS rather than DANGEROUS.
 - **The rate limiter is per-process.** Behind multiple replicas it limits per
   replica; use the proxy's rate limiting instead.
 - **Community reports are unverified until an operator verifies them**, and

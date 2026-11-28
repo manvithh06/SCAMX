@@ -22,21 +22,42 @@ _NEGATION_RE = re.compile(
     re.IGNORECASE,
 )
 
+# Hindi and romanised-Hindi negators, which come *before* the verb they negate
+# ("न बताएं", "mat batao"). Matched against the end of the preceding window.
+_INDIC_NEGATION_BEFORE_RE = re.compile(
+    r"(?:(?:^|\s)(?:न|ना|मत|नहीं)|\b(?:na|mat|nahi|naa)\b)\s*$",
+    re.IGNORECASE,
+)
+
+# Negation that *follows* the matched cue: Hindi "शेयर न करें", romanised
+# "share mat karo", and the Kannada negative-imperative suffix "-ಬೇಡ".
+_NEGATION_AFTER_RE = re.compile(
+    r"^(?:\s*(?:न|ना|मत|नहीं)(?:\s|$|[।.,!])|\s*\b(?:na|mat|nahi)\b|ಬೇಡ)",
+    re.IGNORECASE,
+)
+
 # How far back to look for a negation. Wide enough for "do not ever share",
 # narrow enough not to reach into a previous sentence.
 _WINDOW = 28
 
 
-def is_negated(text: str, match_start: int) -> bool:
-    """True when a negation cue immediately precedes `match_start`."""
+def is_negated(text: str, match_start: int, match_end: int | None = None) -> bool:
+    """True when a negation cue immediately precedes `match_start`, or - for
+    languages that negate after the verb - immediately follows `match_end`."""
     window_start = max(0, match_start - _WINDOW)
     preceding = text[window_start:match_start]
-    # Never look across a sentence boundary.
-    for boundary in (". ", "! ", "? ", "\n"):
+    # Never look across a sentence boundary (including the Hindi danda).
+    for boundary in (". ", "! ", "? ", "\n", "।"):
         idx = preceding.rfind(boundary)
         if idx != -1:
             preceding = preceding[idx + len(boundary) :]
-    return bool(_NEGATION_RE.search(preceding))
+    if _NEGATION_RE.search(preceding) or _INDIC_NEGATION_BEFORE_RE.search(preceding):
+        return True
+    if match_end is not None:
+        following = text[match_end : match_end + 12]
+        if _NEGATION_AFTER_RE.match(following):
+            return True
+    return False
 
 
 def search(
@@ -46,7 +67,7 @@ def search(
     if not negation_sensitive:
         return pattern.search(text)
     for match in pattern.finditer(text):
-        if not is_negated(text, match.start()):
+        if not is_negated(text, match.start(), match.end()):
             return match
     return None
 

@@ -66,6 +66,32 @@ today unless you verify immediately.</p>
   website: { label: 'Typosquatted bank domain', value: 'https://hdfcbamk-netbanking.xyz/login' },
 };
 
+/** Fictional SMS demos in the other supported languages. */
+const LANGUAGE_DEMOS: { label: string; value: string }[] = [
+  {
+    label: 'हिन्दी',
+    value:
+      'प्रिय ग्राहक, आपका SBI केवाईसी अपडेट लंबित है। आपका खाता आज ही ब्लॉक हो जाएगा। ' +
+      'तुरंत इस लिंक पर क्लिक करें: http://sbi-kyc-verify.tk/update',
+  },
+  {
+    label: 'ಕನ್ನಡ',
+    value:
+      'ನಾನು ಸಿಬಿಐ ಅಧಿಕಾರಿ. ನಿಮ್ಮ ಹೆಸರಿನ ಪಾರ್ಸೆಲ್‌ನಲ್ಲಿ ಡ್ರಗ್ಸ್ ಸಿಕ್ಕಿದೆ, ನಿಮ್ಮ ವಿರುದ್ಧ ಪ್ರಕರಣ ದಾಖಲಾಗಿದೆ. ' +
+      'ಯಾರಿಗೂ ತಿಳಿಸಬೇಡಿ, ಕರೆಯಲ್ಲಿಯೇ ಇರಿ. ಪರಿಶೀಲನೆಗಾಗಿ ₹50,000 ವರ್ಗಾಯಿಸಿ.',
+  },
+  {
+    label: 'Hinglish',
+    value:
+      'Aapka parcel customs par ruka hai. Redelivery ke liye Rs 25 fees turant pay karein: ' +
+      'http://indiapost-redeliver.top/pay',
+  },
+  {
+    label: 'हिन्दी OTP (genuine)',
+    value: 'लॉगिन के लिए आपका OTP 483920 है। यह 10 मिनट के लिए मान्य है। OTP किसी के साथ साझा न करें।',
+  },
+];
+
 export function ScanPage() {
   const [mode, setMode] = useState<ScanMode>('url');
   const { data: config } = useConfig();
@@ -178,12 +204,31 @@ export function ScanPage() {
             it, and nothing you submit is sent to a third party.
           </p>
         </div>
-        {DEMO_INPUTS[mode] && (
-          <Button variant="secondary" size="sm" onClick={loadDemo} disabled={loading}>
-            <FlaskConical className="h-3.5 w-3.5" strokeWidth={1.6} />
-            Load demo: {DEMO_INPUTS[mode]?.label}
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {mode === 'sms' &&
+            LANGUAGE_DEMOS.map((demo) => (
+              <Button
+                key={demo.label}
+                variant="ghost"
+                size="sm"
+                disabled={loading}
+                onClick={() => {
+                  reset();
+                  setIsDemo(true);
+                  setTextValue(demo.value);
+                }}
+                className="border border-hairline"
+              >
+                {demo.label}
+              </Button>
+            ))}
+          {DEMO_INPUTS[mode] && (
+            <Button variant="secondary" size="sm" onClick={loadDemo} disabled={loading}>
+              <FlaskConical className="h-3.5 w-3.5" strokeWidth={1.6} />
+              Load demo: {DEMO_INPUTS[mode]?.label}
+            </Button>
+          )}
+        </div>
       </div>
 
       <ModeTabs mode={mode} onChange={changeMode} disabled={loading} />
@@ -386,6 +431,14 @@ function OcrReview({
           </span>
         )}
         <span>{ocr.word_count} words read</span>
+        {ocr.languages && ocr.languages.length > 0 && (
+          <span>
+            Read as{' '}
+            {ocr.languages
+              .map((code) => ({ eng: 'English', hin: 'Hindi', kan: 'Kannada' })[code] ?? code)
+              .join(' + ')}
+          </span>
+        )}
         <span className="text-brand-400">Image not stored</span>
       </div>
 

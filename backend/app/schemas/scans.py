@@ -166,6 +166,8 @@ class OcrOut(BaseModel):
     text: str
     mean_confidence: float | None = None
     word_count: int
+    # Tesseract language models used, e.g. ["hin", "eng"].
+    languages: list[str] = []
     image_format: str | None = None
     width: int | None = None
     height: int | None = None

@@ -1,20 +1,20 @@
 # Testing
 
-Three suites, 287 tests. Output below is real, from the current tree.
+Three suites, 338 tests. Output below is real, from the current tree.
 
 ```bash
-.venv/bin/python -m pytest          # backend     217
+.venv/bin/python -m pytest          # backend     268
 cd frontend && npm test             # frontend     58
 node --test extension/test/         # extension    12
 ```
 
 ---
 
-## Backend — 217 tests
+## Backend — 268 tests
 
 ```
 $ .venv/bin/python -m pytest -q
-217 passed, 1 warning in 5.15s
+268 passed, 1 warning in 6.29s
 ```
 
 The single warning is an upstream `anyio` deprecation inside Starlette's
@@ -40,6 +40,7 @@ individually).
 | `test_retention.py` | 12 | Deletion recounts shared indicators and drops orphans; purge window, demo and verified-report exemptions, dry run, self-healing |
 | `test_model_versions.py` | 9 | Metrics copied verbatim, active = serving, history outlives artifacts, malformed sidecars skipped |
 | `test_timeline.py` | 8 | Chronology, shared domain and template, reports and moderation, feedback, untrusted values kept out of titles |
+| `test_multilingual.py` | 51 | Hindi, Kannada and romanised-Hindi corpus verdicts, language detection, native digits, post-verb negation, English model not applied to native script, Hindi screenshot OCR |
 
 ### The tests that matter most
 

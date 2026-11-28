@@ -48,6 +48,8 @@ class OcrResult:
     # Mean per-word confidence reported by Tesseract, 0-100. Not a scam score.
     mean_confidence: float | None = None
     word_count: int = 0
+    # Tesseract language models used for this extraction, e.g. ("eng", "hin").
+    languages: tuple[str, ...] = ()
 
     image_format: str | None = None
     width: int | None = None
@@ -56,6 +58,19 @@ class OcrResult:
     error: str | None = None
     unavailable_reason: str | None = None
     notes: list[str] = field(default_factory=list)
+
+
+# Tesseract models tried, in order. English is required; Hindi and Kannada
+# are used when their language data is installed (scripts/setup_ocr.sh).
+OCR_LANGUAGES: tuple[str, ...] = ("eng", "hin", "kan")
+
+
+def ocr_languages() -> tuple[str, ...]:
+    """The OCR languages whose data is installed, English first."""
+    tess = _tessdata_dir()
+    if tess is None:
+        return ()
+    return tuple(lang for lang in OCR_LANGUAGES if (tess / f"{lang}.traineddata").exists())
 
 
 def _tessdata_dir() -> Path | None:
@@ -202,9 +217,8 @@ def extract_text(image_bytes: bytes, declared_content_type: str | None = None) -
         # psm 6: assume a uniform block of text, which suits screenshots of
         # messages far better than Tesseract's default page segmentation.
         config = "--oem 3 --psm 6"
-        data = pytesseract.image_to_data(
-            image, lang="eng", config=config, output_type=pytesseract.Output.DICT
-        )
+        lang, data = _best_language_pass(pytesseract, image, config)
+        result.languages = tuple(lang.split("+"))
         words: list[str] = []
         confidences: list[float] = []
         for text, conf in zip(data.get("text", []), data.get("conf", [])):
@@ -221,7 +235,7 @@ def extract_text(image_bytes: bytes, declared_content_type: str | None = None) -
 
         # Rebuild lines rather than joining every word with a space, so that
         # message structure (and therefore URL integrity) survives.
-        raw_text = pytesseract.image_to_string(image, lang="eng", config=config)
+        raw_text = pytesseract.image_to_string(image, lang=lang, config=config)
         result.text = "\n".join(
             line.strip() for line in raw_text.splitlines() if line.strip()
         )[: get_settings().max_text_length]
@@ -246,3 +260,48 @@ def extract_text(image_bytes: bytes, declared_content_type: str | None = None) -
         result.error = f"Text extraction failed: {exc}"
 
     return result
+
+
+def _mean_confidence(data: dict) -> float:
+    values = []
+    for text, conf in zip(data.get("text", []), data.get("conf", [])):
+        if not (text or "").strip():
+            continue
+        try:
+            c = float(conf)
+        except (TypeError, ValueError):
+            continue
+        if c >= 0:
+            values.append(c)
+    return sum(values) / len(values) if values else 0.0
+
+
+def _best_language_pass(pytesseract, image, config: str) -> tuple[str, dict]:  # noqa: ANN001
+    """Pick the language models that read this image best.
+
+    A single pass with every model loaded reads native script well but can
+    degrade Latin text in the same image, and English-only reads Devanagari as
+    gibberish. So: one pass with all installed models to find which script
+    dominates, then a second pass with just that script plus English, keeping
+    whichever pass Tesseract was more confident in.
+    """
+    from app.analyzers.language import detect_language
+
+    installed = ocr_languages() or ("eng",)
+    first_lang = "+".join(installed)
+    first = pytesseract.image_to_data(
+        image, lang=first_lang, config=config, output_type=pytesseract.Output.DICT
+    )
+    if len(installed) == 1:
+        return first_lang, first
+
+    detected = detect_language(" ".join(t for t in first.get("text", []) if t))
+    focused_lang = {"hi": "hin+eng", "kn": "kan+eng"}.get(detected.code, "eng")
+    if focused_lang.split("+")[0] not in installed:
+        return first_lang, first
+    second = pytesseract.image_to_data(
+        image, lang=focused_lang, config=config, output_type=pytesseract.Output.DICT
+    )
+    if _mean_confidence(second) >= _mean_confidence(first):
+        return focused_lang, second
+    return first_lang, first

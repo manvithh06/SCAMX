@@ -13,7 +13,7 @@ the scam-simulator pages use only RFC 2606 reserved domains.
 # 1. Backend
 ./scripts/devserver.sh start
 
-# 2. Seed the labelled demo corpus — 19 scans through the real pipeline
+# 2. Seed the labelled demo corpus — 24 scans through the real pipeline
 .venv/bin/python scripts/seed_demo.py --reseed
 
 # 3. Frontend
@@ -44,6 +44,11 @@ sms         DANGEROUS               78    Electricity disconnection
 sms         SAFE                     0    LEGITIMATE OTP
 sms         SAFE                     0    LEGITIMATE transaction receipt
 sms         SAFE                     0    MARKETING
+sms         DANGEROUS              100    HINDI KYC lure
+sms         DANGEROUS               70    KANNADA digital arrest
+sms         DANGEROUS               96    HINGLISH courier fee
+sms         SAFE                     0    LEGITIMATE Hindi OTP
+sms         SAFE                     0    LEGITIMATE Kannada OTP
 email       DANGEROUS              100    Phishing email
 email       SAFE                     0    LEGITIMATE email
 screenshot  DANGEROUS              100    Fictional phishing screenshot
@@ -241,6 +246,23 @@ switch protection **on**. Visit a page, then re-scan from the popup.
 > "Off by default. It sends the URL only — never page content, never history —
 > and only to your own backend. And it fails open: if the backend is down, your
 > browsing is never blocked."
+
+### Hindi and Kannada (+45 s)
+
+`/scan` → **SMS** tab. Click **हिन्दी**, then **Scan**. → DANGEROUS, 100.
+
+> "Same KYC scam, in Hindi. Notice the evidence card 'Written in Hindi' with
+> weight zero: language decides which patterns apply, never the score. And the
+> limitations panel says the English model was *not* used, because it cannot
+> read Devanagari."
+
+Click **हिन्दी OTP (genuine)** → SAFE.
+
+> "In Hindi the 'not' comes after the verb: *साझा न करें*. A keyword matcher
+> sees 'OTP' and 'share' and flags it. SCAMX handles post-verb negation, so the
+> genuine warning stays safe. Kannada works the same way with *-ಬೇಡಿ*."
+
+Then **ಕನ್ನಡ** → DANGEROUS (digital arrest in Kannada).
 
 ### The scam simulator (+45 s)
 

@@ -4,17 +4,17 @@ Each category carries the regex cues that identify it plus a short
 victim-facing description. Categories are data, not behaviour: the risk engine
 decides what a match *means*, this module only says what was matched.
 
-Language note: patterns are English-first. The structure (a list of compiled
-pattern groups per category) is language-agnostic, so Hindi and Kannada cue
-sets can be added as additional `patterns` entries without touching the
-pipeline. We make no claim of multilingual accuracy until such sets exist and
-have been evaluated.
+Language note: each category's English patterns are extended with Hindi
+(Devanagari), Kannada and romanised-Hindi cues from `lexicon_indic`, under the
+same category code. Those cue sets are checked against a hand-written test
+corpus, which is not a measured accuracy on real-world messages.
 """
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
+from app.analyzers.lexicon_indic import CATEGORY_CUES, flatten
 from app.analyzers.matching import search as _search
 
 
@@ -275,6 +275,10 @@ CATEGORIES: tuple[ScamCategory, ...] = (
             r"\b(coupon|promo)\s*code\b",
         ),
     ),
+)
+
+CATEGORIES = tuple(
+    replace(cat, patterns=cat.patterns + flatten(CATEGORY_CUES, cat.code)) for cat in CATEGORIES
 )
 
 CATEGORY_BY_CODE: dict[str, ScamCategory] = {c.code: c for c in CATEGORIES}

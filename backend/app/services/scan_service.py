@@ -44,7 +44,7 @@ from app.db.models import (
 from app.services import indicator_service
 from app.services.community_service import verified_report_evidence
 from app.services.explainer import Explanation, explain
-from app.services.ml_registry import get_registry
+from app.services.ml_registry import TEXT_MODEL_KIND, get_registry
 from app.services.risk_engine import (
     ENGINE_VERSION,
     Evidence,
@@ -320,6 +320,7 @@ async def scan_sms(db: Session, text: str, *, is_demo: bool = False) -> ScanOutc
             "top_category": result.analysis.top_category,
             "is_fraud_category": result.analysis.is_fraud_category,
             "notes": result.analysis.notes,
+            "language": _language_detail(result),
         },
         "extracted_indicators": {
             "urls": list(extracted.urls),
@@ -362,6 +363,18 @@ async def scan_sms(db: Session, text: str, *, is_demo: bool = False) -> ScanOutc
     return ScanOutcome(scan, assessment, explanation, detail)
 
 
+def _language_detail(result: TextScanResult) -> dict:
+    """The detected language, for the stored scan detail."""
+    language = result.analysis.language
+    return {
+        "code": language.code,
+        "label": language.label,
+        "present": list(language.present),
+        "devanagari_share": language.devanagari_share,
+        "kannada_share": language.kannada_share,
+    }
+
+
 def _brands_from_urls(result: TextScanResult) -> tuple[tuple[str, float], ...]:
     """Collect brand impersonation findings across every link in a message."""
     from app.analyzers.domain_dna import analyze_domain
@@ -402,21 +415,40 @@ def _assess_text(
     analysis = result.analysis
 
     registry = get_registry()
-    probability, loaded = registry.predict_text(content)
-
+    language = analysis.language
     limitations = list(result.limitations)
-    if probability is not None:
-        evidence.append(model_evidence_for_text(probability, analysis.is_fraud_category))
-    else:
+
+    if language.native_script:
+        # The classifier's vocabulary is English SMS. On Devanagari or Kannada
+        # text almost every token is unseen, so its probability would describe
+        # nothing about the message. It is not consulted rather than shown.
+        probability, loaded = None, registry.get(TEXT_MODEL_KIND)
         limitations.append(
-            loaded.unavailable_reason
-            or "The text model was unavailable, so only transparent rules were applied."
+            f"This message is in {language.label}. The text model was trained on "
+            "English SMS only, so it was not applied; the verdict comes from the "
+            f"{language.label} and English rule patterns. Those cue sets are checked "
+            "against a hand-written test set, not a measured real-world accuracy."
         )
-    limitations.append(
-        "The text model was trained on English SMS labelled spam/not-spam, so it "
-        "measures whether a message reads like bulk sending - not whether it is "
-        "fraud. The fraud determination comes from the rule patterns."
-    )
+    else:
+        probability, loaded = registry.predict_text(content)
+        if probability is not None:
+            evidence.append(model_evidence_for_text(probability, analysis.is_fraud_category))
+        else:
+            limitations.append(
+                loaded.unavailable_reason
+                or "The text model was unavailable, so only transparent rules were applied."
+            )
+        limitations.append(
+            "The text model was trained on English SMS labelled spam/not-spam, so it "
+            "measures whether a message reads like bulk sending - not whether it is "
+            "fraud. The fraud determination comes from the rule patterns."
+        )
+        if language.code == "hinglish":
+            limitations.append(
+                "This message is in romanised Hindi. The text model has seen little "
+                "or none of it, so its score is weak evidence here; the romanised-Hindi "
+                "rule patterns carry the determination."
+            )
 
     return (
         assess(
@@ -693,6 +725,7 @@ async def scan_email(
             ],
             "top_category": result.analysis.top_category,
             "is_fraud_category": result.analysis.is_fraud_category,
+            "language": _language_detail(result),
         },
         "extracted_indicators": {
             "urls": list(all_urls),
@@ -817,6 +850,7 @@ async def scan_screenshot(
             ],
             "top_category": result.analysis.top_category,
             "is_fraud_category": result.analysis.is_fraud_category,
+            "language": _language_detail(result),
         },
         "extracted_indicators": {
             "urls": list(result.extracted.urls),

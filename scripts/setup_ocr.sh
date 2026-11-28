@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Download Tesseract English language data into backend/data/tessdata.
+# Download Tesseract language data (English, Hindi, Kannada) into
+# backend/data/tessdata.
 #
 # SCAMX keeps its own tessdata directory so OCR works without root access and
 # without depending on how the distribution packaged tesseract's language files.
@@ -7,8 +8,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEST="$ROOT/backend/data/tessdata"
-MODEL="$DEST/eng.traineddata"
-URL="https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata"
+BASE_URL="https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main"
+# English is required; Hindi and Kannada enable OCR of messages in those scripts.
+LANGS=(eng hin kan)
 
 if ! command -v tesseract >/dev/null 2>&1; then
   echo "WARNING: the 'tesseract' binary was not found on PATH."
@@ -20,13 +22,16 @@ if ! command -v tesseract >/dev/null 2>&1; then
 fi
 
 mkdir -p "$DEST"
-if [[ -f "$MODEL" ]]; then
-  echo "eng.traineddata already present at $MODEL"
-else
-  echo "Downloading eng.traineddata..."
-  curl -fsSL -o "$MODEL" "$URL"
-  echo "Saved $MODEL ($(du -h "$MODEL" | cut -f1))"
-fi
+for lang in "${LANGS[@]}"; do
+  model="$DEST/$lang.traineddata"
+  if [[ -f "$model" ]]; then
+    echo "$lang.traineddata already present"
+  else
+    echo "Downloading $lang.traineddata..."
+    curl -fsSL -o "$model" "$BASE_URL/$lang.traineddata"
+    echo "Saved $model ($(du -h "$model" | cut -f1))"
+  fi
+done
 
 echo
 echo "Set this in your .env (already the default):"

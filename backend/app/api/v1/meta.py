@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.analyzers.ocr import ocr_status
+from app.analyzers.ocr import ocr_languages, ocr_status
 from app.analyzers.scam_categories import CATEGORIES
 from app.core.config import get_settings
 from app.db.models import ScanType
@@ -51,7 +51,9 @@ async def health(db: Session = Depends(get_db)) -> HealthResponse:
     )
 
     ocr_ok, ocr_reason = ocr_status()
-    checks["ocr"] = "available" if ocr_ok else (ocr_reason or "unavailable")
+    checks["ocr"] = (
+        f"available ({', '.join(ocr_languages())})" if ocr_ok else (ocr_reason or "unavailable")
+    )
     checks["retention"] = _retention_check(settings)
     checks["llm_explanations"] = (
         f"enabled ({settings.llm_provider})"

@@ -85,6 +85,8 @@ export interface OcrResult {
   text: string;
   mean_confidence: number | null;
   word_count: number;
+  /** Tesseract language models used, e.g. ["hin", "eng"]. */
+  languages?: string[];
   image_format: string | null;
   width: number | null;
   height: number | null;

@@ -243,7 +243,7 @@ export function ThreatVerdict({
             <VerdictBadge verdict={verdict} />
             {isDemo && <Badge tone="brand">Demo data</Badge>}
             {heuristicOnly && (
-              <Tooltip label="No trained model was available for this scan, so the result comes from transparent rules only.">
+              <Tooltip label="No trained model was applied to this scan (unavailable, or the text is in a language it was not trained on), so the result comes from transparent rules only.">
                 <Badge tone="neutral">Heuristic only</Badge>
               </Tooltip>
             )}

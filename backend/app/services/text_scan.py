@@ -16,6 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from app.analyzers.extractors import ExtractedText, extract_all
+from app.analyzers.language import LANGUAGE_LABELS, normalize_indic_digits
 from app.analyzers.text_analysis import TextAnalysis, analyze_text
 from app.analyzers.url_features import UrlFeatures
 from app.db.models.enums import EvidenceKind, EvidenceSource, Severity
@@ -65,7 +66,9 @@ def scan_text_content(text: str, *, scan_label: str = "message") -> TextScanResu
     """Analyse a message body and everything linked from it."""
     content = (text or "").strip()
     analysis = analyze_text(content)
-    extracted = extract_all(content)
+    # Phone numbers and amounts written in Devanagari or Kannada digits are
+    # extracted (and fingerprinted) in their ASCII form.
+    extracted = extract_all(normalize_indic_digits(content))
     result = TextScanResult(analysis=analysis, extracted=extracted)
 
     if not content:
@@ -92,6 +95,29 @@ def scan_text_content(text: str, *, scan_label: str = "message") -> TextScanResu
                 source=EvidenceSource.HEURISTIC,
                 family=family,
                 matches=sig.matches,
+            )
+        )
+
+    # --- Language ---
+    language = analysis.language
+    if language.code != "en":
+        mixed = [LANGUAGE_LABELS.get(code, code) for code in language.present[1:]]
+        evidence.append(
+            Evidence(
+                code="text.language_detected",
+                label=f"Written in {language.label}",
+                detail=(
+                    f"The {scan_label} is primarily in {language.label}"
+                    + (f", mixed with {' and '.join(mixed)}" if mixed else "")
+                    + f". It was checked against the {language.label} cue sets as "
+                    "well as the English ones. Language on its own carries no "
+                    "weight: it only decides which patterns can apply."
+                ),
+                severity=Severity.INFO,
+                weight=0.0,
+                kind=EvidenceKind.OBSERVATION,
+                source=EvidenceSource.PARSER,
+                family="context",
             )
         )
 

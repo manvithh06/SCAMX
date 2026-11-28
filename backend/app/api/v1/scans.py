@@ -224,6 +224,7 @@ async def scan_screenshot(
         success=ocr.success,
         text=ocr.text,
         mean_confidence=ocr.mean_confidence,
+        languages=list(ocr.languages),
         word_count=ocr.word_count,
         image_format=ocr.image_format,
         width=ocr.width,
