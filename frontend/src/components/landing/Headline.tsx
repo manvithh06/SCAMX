@@ -1,8 +1,8 @@
 /**
  * The landing headline.
  *
- * Set in Archivo, narrowed and bold, so it reads engineered rather than
- * editorial. The one moment of motion is functional: "before" is marked the
+ * Set in Chakra Petch: chamfered corners give it a technical edge while the
+ * letterforms stay plain enough to read at a glance. The one moment of motion is functional: "before" is marked the
  * way a scanner marks a match - a phosphor block wipes across it and the word
  * inverts. Lines rise in once; nothing loops.
  */
@@ -60,7 +60,7 @@ export function Headline() {
   return (
     <h1
       aria-label="Know what a link is before you click it."
-      className="mt-7 font-display text-[3.1rem] font-bold leading-[0.92] tracking-[-0.022em] text-slate-50 [font-stretch:74%] [word-spacing:0.08em] sm:text-[4.6rem]"
+      className="mt-7 font-display text-[2.35rem] font-semibold leading-[1.04] tracking-[-0.015em] text-slate-50 sm:text-[3.45rem]"
     >
       <span aria-hidden="true">
         <Line index={0} reduce={reduce}>

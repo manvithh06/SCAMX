@@ -11,6 +11,7 @@
 import { ArrowRight, ArrowUpRight, Github, Minus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { DataTunnel } from '@/components/landing/DataTunnel';
 import { Headline } from '@/components/landing/Headline';
 import { ScanFeed } from '@/components/landing/ScanFeed';
 import { VERDICT_META, VerdictBadge } from '@/components/report/Verdict';
@@ -111,7 +112,19 @@ export function LandingPage() {
   return (
     // The landing page always uses the dark "phosphor" palette, whatever the
     // app theme: the tokens are scoped to this subtree by data-theme.
-    <div data-theme="dark" className="min-h-screen bg-canvas text-slate-200" style={{ colorScheme: 'dark' }}>
+    <div data-theme="dark" className="relative isolate min-h-screen bg-canvas text-slate-200" style={{ colorScheme: 'dark' }}>
+      {/* Background: the data tunnel, with a scrim that keeps the text side
+          quiet and lets the corridor open up behind the feed. */}
+      <DataTunnel className="pointer-events-none fixed inset-0 -z-10 h-full w-full" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 -z-10"
+        style={{
+          background:
+            'linear-gradient(90deg, rgb(6 13 10 / 0.94) 0%, rgb(6 13 10 / 0.86) 30%, rgb(6 13 10 / 0.35) 52%, rgb(6 13 10 / 0.1) 72%, rgb(6 13 10 / 0.38) 100%), linear-gradient(to bottom, rgb(6 13 10 / 0.25), transparent 28%, transparent 72%, rgb(6 13 10 / 0.6))',
+        }}
+      />
+
       {/* Header */}
       <header className="sticky top-0 z-20 border-b border-hairline bg-canvas/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 sm:px-8">
@@ -236,7 +249,7 @@ export function LandingPage() {
       </section>
 
       {/* How it works */}
-      <section id="how" className="scroll-mt-16 border-t border-hairline bg-surface">
+      <section id="how" className="scroll-mt-16 border-t border-hairline bg-surface/[0.92] backdrop-blur-[2px]">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <SectionHeading
             eyebrow="How a verdict is reached"
@@ -256,7 +269,7 @@ export function LandingPage() {
       </section>
 
       {/* Principles */}
-      <section className="border-t border-hairline">
+      <section className="border-t border-hairline bg-canvas/[0.92] backdrop-blur-[2px]">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <SectionHeading eyebrow="Design commitments" title="Each one is enforced in code and covered by tests." />
           <dl className="mt-12 grid gap-x-12 sm:grid-cols-2 lg:grid-cols-3">
@@ -271,14 +284,14 @@ export function LandingPage() {
       </section>
 
       {/* Accuracy */}
-      <section id="accuracy" className="scroll-mt-16 border-t border-hairline bg-brand-50 text-slate-100">
+      <section id="accuracy" className="scroll-mt-16 border-t border-hairline bg-brand-50/[0.94] text-slate-100 backdrop-blur-[2px]">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
             <div>
               <p className="font-mono text-2xs font-medium uppercase tracking-[0.08em] text-brand-300">
                 Measured, never asserted
               </p>
-              <h2 className="mt-4 font-display text-[2.25rem] font-semibold leading-[1.02] tracking-[-0.015em] [font-stretch:82%] [word-spacing:0.06em] text-balance">
+              <h2 className="mt-4 font-display text-[2.25rem] font-semibold leading-[1.02] tracking-[-0.015em] text-balance">
                 The honest number is lower. It is also the one you can trust.
               </h2>
               <p className="mt-5 text-sm leading-relaxed text-slate-400 text-pretty">
@@ -302,7 +315,7 @@ export function LandingPage() {
                 ['0.003', 'False-positive rate, text model', 'on 1,032 held-out messages'],
               ].map(([value, label, note]) => (
                 <div key={label} className="bg-brand-50 p-6">
-                  <dd className="font-display text-[2.75rem] font-semibold leading-none tabular-nums tracking-[-0.02em] [font-stretch:82%] text-brand-300">{value}</dd>
+                  <dd className="font-display text-[2.75rem] font-semibold leading-none tabular-nums tracking-[-0.02em] text-brand-300">{value}</dd>
                   <dt className="mt-3 text-[0.8125rem] font-medium">{label}</dt>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500">{note}</p>
                 </div>
@@ -313,7 +326,7 @@ export function LandingPage() {
       </section>
 
       {/* Limits */}
-      <section className="border-t border-hairline">
+      <section className="border-t border-hairline bg-canvas/[0.92] backdrop-blur-[2px]">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
             <SectionHeading
@@ -334,7 +347,7 @@ export function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-hairline">
+      <footer className="border-t border-hairline bg-canvas">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 sm:flex-row sm:items-center sm:px-8">
           <Wordmark />
           <span className="text-[0.8125rem] text-slate-500 sm:ml-4">Detect. Investigate. Explain. Prevent.</span>

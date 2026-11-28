@@ -3,7 +3,9 @@
 @import '@fontsource/ibm-plex-sans/600.css';
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
-@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/chakra-petch/500.css';
+@import '@fontsource/chakra-petch/600.css';
+@import '@fontsource/chakra-petch/700.css';
 
 @tailwind base;
 @tailwind components;
@@ -168,12 +170,10 @@
     @apply font-mono text-2xs font-medium uppercase tracking-[0.08em] text-slate-500;
   }
 
-  /* Display type for page titles, headlines and big numbers: Archivo,
-     narrowed and set tight. Engineered rather than editorial. */
+  /* Display type for page titles, headlines and big numbers: Chakra Petch.
+     Chamfered corners read as technical; the letterforms stay plain. */
   .display {
-    @apply font-display font-semibold tracking-[-0.015em] text-slate-50;
-    font-stretch: 82%;
-    word-spacing: 0.06em;
+    @apply font-display font-semibold tracking-[-0.01em] text-slate-50;
   }
 
   /* Monospace treatment for anything the user submitted. Always rendered as
@@ -197,26 +197,16 @@
 
 /* --- Landing "scan feed" motion -------------------------------------------
  * Slow and low-contrast on purpose: a drift you notice after a few seconds,
- * film grain, and one short glitch when a verdict lands. The scan beam and
- * dot matrix are drawn on canvas (ScanFeed.tsx). All of it stops under
+ * one scan beam, film grain. The background data tunnel is drawn on canvas
+ * (DataTunnel.tsx). All of it stops under
  * prefers-reduced-motion (rule below). */
 @keyframes feed-drift {
   from { transform: scale(1.08) translate3d(0, 0, 0); }
   to { transform: scale(1.16) translate3d(-2.5%, -1.5%, 0); }
 }
-@keyframes feed-glitch {
-  0% { clip-path: inset(12% 0 80% 0); transform: translateX(-7px); opacity: 0.9; }
-  20% { clip-path: inset(58% 0 28% 0); transform: translateX(9px); }
-  40% { clip-path: inset(33% 0 58% 0); transform: translateX(-4px); }
-  60% { clip-path: inset(76% 0 10% 0); transform: translateX(6px); }
-  80% { clip-path: inset(44% 0 47% 0); transform: translateX(-2px); }
-  100% { clip-path: inset(0 0 100% 0); transform: none; opacity: 0; }
-}
-@keyframes feed-shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-2px); }
-  50% { transform: translateX(2px); }
-  75% { transform: translateX(-1px); }
+@keyframes feed-scan {
+  from { transform: translateY(0); }
+  to { transform: translateY(440%); }
 }
 @keyframes feed-grain {
   0% { transform: translate(0, 0); }
@@ -230,8 +220,7 @@
   56%, 100% { opacity: 0.15; }
 }
 .feed-drift { animation: feed-drift 26s ease-in-out infinite alternate; }
-.feed-glitch { animation: feed-glitch 0.34s steps(5) both; }
-.feed-shake { animation: feed-shake 0.3s steps(4) both; }
+.feed-scan { animation: feed-scan 5.5s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
 .feed-grain { animation: feed-grain 0.9s steps(4) infinite; }
 .feed-blink { animation: feed-blink 1.6s steps(1) infinite; }
 
