@@ -98,7 +98,7 @@ function TimelineItem({ event, last }: { event: TimelineEvent; last: boolean }) 
       <div
         className={cn(
           'min-w-0 flex-1 rounded-lg border p-3',
-          current ? 'border-brand-500/30 bg-brand-500/5' : 'border-transparent',
+          current ? 'border-brand-500/30 bg-brand-500/[0.035]' : 'border-transparent',
         )}
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

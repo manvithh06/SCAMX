@@ -69,19 +69,19 @@ export function ModeTabs({
             disabled={disabled}
             onClick={() => onChange(item.id)}
             className={[
-              'flex flex-col items-start gap-1 rounded-lg border p-3 text-left transition-colors',
+              'relative flex flex-col items-start gap-1.5 rounded-lg border px-3.5 py-3 text-left transition-all',
               'disabled:cursor-not-allowed disabled:opacity-60',
               active
-                ? 'border-brand-500/50 bg-brand-500/10'
-                : 'border-hairline bg-surface hover:border-slate-600',
+                ? 'border-slate-300 bg-elevated shadow-lift'
+                : 'border-hairline bg-transparent hover:border-rule hover:bg-elevated/60',
             ].join(' ')}
           >
             <span className="flex items-center gap-2">
               <item.icon
-                className={active ? 'h-4 w-4 text-brand-400' : 'h-4 w-4 text-slate-500'}
-                strokeWidth={1.8}
+                className={active ? 'h-4 w-4 text-slate-50' : 'h-4 w-4 text-slate-500'}
+                strokeWidth={1.6}
               />
-              <span className={active ? 'text-sm font-medium text-brand-200' : 'text-sm text-slate-300'}>
+              <span className={active ? 'text-sm font-semibold text-slate-50' : 'text-sm font-medium text-slate-300'}>
                 {item.label}
               </span>
             </span>
@@ -325,7 +325,7 @@ export function FileDrop({
       <Label hint={`Max ${formatBytes(maxBytes)}`}>{label}</Label>
 
       {file ? (
-        <div className="flex items-center gap-3 rounded-lg border border-brand-500/30 bg-brand-500/5 p-3">
+        <div className="flex items-center gap-3 rounded-lg border border-brand-500/30 bg-brand-500/[0.035] p-3">
           <FileUp className="h-4 w-4 shrink-0 text-brand-400" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm text-slate-200">{file.name}</p>
@@ -356,7 +356,7 @@ export function FileDrop({
           }}
           className={[
             'rounded-lg border border-dashed p-6 text-center transition-colors',
-            dragging ? 'border-brand-400 bg-brand-500/10' : 'border-hairline bg-canvas/50',
+            dragging ? 'border-brand-400 bg-brand-500/[0.06]' : 'border-hairline bg-canvas/50',
           ].join(' ')}
         >
           <div className="mx-auto mb-3 grid h-10 w-10 place-items-center rounded-lg border border-hairline bg-elevated text-slate-500">

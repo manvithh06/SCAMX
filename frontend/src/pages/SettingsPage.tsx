@@ -16,7 +16,7 @@ import {
   Lock,
   ScanText,
   Server,
-  Sparkles,
+  FileText,
   XCircle,
 } from 'lucide-react';
 import { FeatureImportance } from '@/components/charts/AnalyticsCharts';
@@ -77,7 +77,7 @@ export function SettingsPage() {
               }
             />
             <CapabilityRow
-              icon={<Sparkles className="h-4 w-4" />}
+              icon={<FileText className="h-4 w-4" />}
               label="LLM-written explanations"
               enabled={config.data?.capabilities.llm_explanations ?? false}
               whenOff="Explanations are generated deterministically from the evidence. This is the default and is fully featured - not a degraded mode."
@@ -299,7 +299,7 @@ function ModelCard({ model }: { model: ModelStatus }) {
       </div>
 
       {model.predicts && (
-        <div className="mt-3 rounded-lg border border-brand-500/20 bg-brand-500/5 p-3">
+        <div className="mt-3 rounded-lg border border-brand-500/20 bg-brand-500/[0.035] p-3">
           <p className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-brand-300">
             <Eye className="h-3.5 w-3.5" />
             What it actually predicts

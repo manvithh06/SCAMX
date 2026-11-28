@@ -28,6 +28,7 @@ import {
   AXIS_PROPS,
   CHART_SURFACE,
   GRID_INK,
+  CURSOR_FILL,
   MAGNITUDE_FILL,
   VERDICT_FILL,
   VERDICT_ORDER,
@@ -45,7 +46,7 @@ function TooltipShell({
 }) {
   return (
     <div className="rounded-lg border border-hairline bg-elevated px-3 py-2 shadow-panel">
-      <p className="mb-1.5 text-2xs font-medium uppercase tracking-wider text-slate-400">{title}</p>
+      <p className="eyebrow mb-1.5">{title}</p>
       <ul className="space-y-1">
         {rows.map((row) => (
           <li key={row.label} className="flex items-center gap-2 text-xs">
@@ -112,7 +113,7 @@ export function ActivityChart({ daily }: { daily: AnalyticsOverview['daily'] }) 
           />
           <YAxis {...AXIS_PROPS} allowDecimals={false} width={44} />
           <RechartsTooltip
-            cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+            cursor={{ fill: CURSOR_FILL }}
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
               return (
@@ -189,21 +190,21 @@ export function DistributionRows({
   const max = Math.max(...rows.map((row) => row.value), 1);
 
   return (
-    <ul className="space-y-2.5">
+    <ul className="space-y-3.5">
       {rows.map((row) => {
         const share = total > 0 ? row.value / total : 0;
         return (
           <li key={row.label}>
             <div className="mb-1 flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate text-xs text-slate-300">{row.label}</span>
-              <span className="shrink-0 font-mono text-2xs tabular-nums text-slate-400">
+              <span className="min-w-0 truncate text-[0.8125rem] text-slate-200">{row.label}</span>
+              <span className="shrink-0 font-mono text-2xs tabular-nums text-slate-300">
                 {row.value}
-                <span className="ml-1.5 text-slate-600">{(share * 100).toFixed(0)}%</span>
+                <span className="ml-2 inline-block w-8 text-right text-slate-500">{(share * 100).toFixed(0)}%</span>
               </span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-white/5">
+            <div className="mt-1.5 h-[5px] overflow-hidden rounded-[2px] bg-white/[0.06]">
               <div
-                className="h-full rounded-full transition-[width] duration-700"
+                className="h-full rounded-[2px] transition-[width] duration-700"
                 style={{
                   width: `${(row.value / max) * 100}%`,
                   background: row.colour ?? MAGNITUDE_FILL,
@@ -270,7 +271,7 @@ export function FeatureImportance({
           tickFormatter={(value: string) => value.replace(/_/g, ' ')}
         />
         <RechartsTooltip
-          cursor={{ fill: 'rgba(255,255,255,0.04)' }}
+          cursor={{ fill: CURSOR_FILL }}
           content={({ active, payload }) => {
             if (!active || !payload?.length) return null;
             const point = payload[0]?.payload as { feature: string; value: number; std?: number };

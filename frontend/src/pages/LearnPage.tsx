@@ -354,7 +354,7 @@ export function LearnPage() {
               className={cn(
                 'rounded-lg border p-3 text-left transition-colors',
                 index === scenarioIndex
-                  ? 'border-brand-500/50 bg-brand-500/10'
+                  ? 'border-brand-500/50 bg-brand-500/[0.06]'
                   : 'border-hairline bg-surface hover:border-slate-600',
               )}
             >
@@ -411,7 +411,7 @@ export function LearnPage() {
                 className={cn(
                   'rounded-md border px-2.5 py-1 text-2xs transition-colors',
                   index === stepIndex
-                    ? 'border-brand-500/50 bg-brand-500/10 text-brand-200'
+                    ? 'border-brand-500/50 bg-brand-500/[0.06] text-brand-200'
                     : index < stepIndex
                       ? 'border-hairline bg-surface text-slate-400'
                       : 'border-hairline bg-surface text-slate-600 hover:text-slate-400',
@@ -426,7 +426,7 @@ export function LearnPage() {
         {step && (
           <div key={`${scenario.code}-${stepIndex}`} className="animate-fade-up">
             <div className="flex items-start gap-3">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-brand-500/30 bg-brand-500/10 text-brand-300">
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-brand-500/30 bg-brand-500/[0.06] text-brand-300">
                 <step.icon className="h-4 w-4" strokeWidth={1.8} />
               </div>
               <div className="min-w-0 flex-1">

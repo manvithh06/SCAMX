@@ -6,7 +6,7 @@
  * link changes the verdict entirely, so the user confirms what was read rather
  * than receiving a confident answer about text they never saw.
  */
-import { AlertTriangle, ImageIcon, Mail, ScanLine, Sparkles, Check } from 'lucide-react';
+import { AlertTriangle, ImageIcon, Mail, ScanLine, FlaskConical, Check } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -172,15 +172,15 @@ export function ScanPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold tracking-tight text-white">Universal scanner</h2>
-          <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-400 text-pretty">
+          <h2 className="display text-[2rem] leading-tight">Universal scanner</h2>
+          <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-slate-500 text-pretty">
             Check a link, message, email or screenshot. Every verdict comes with the evidence behind
             it, and nothing you submit is sent to a third party.
           </p>
         </div>
         {DEMO_INPUTS[mode] && (
           <Button variant="secondary" size="sm" onClick={loadDemo} disabled={loading}>
-            <Sparkles className="h-3.5 w-3.5" />
+            <FlaskConical className="h-3.5 w-3.5" strokeWidth={1.6} />
             Load demo: {DEMO_INPUTS[mode]?.label}
           </Button>
         )}
@@ -190,7 +190,7 @@ export function ScanPage() {
 
       <Card>
         {isDemo && (
-          <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-brand-500/25 bg-brand-500/5 p-3">
+          <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-brand-500/25 bg-brand-500/[0.035] p-3">
             <Badge tone="brand">Demo data</Badge>
             <p className="text-2xs leading-relaxed text-slate-400">
               This input is fictional sample data, included to demonstrate detection. It is marked as

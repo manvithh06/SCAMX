@@ -20,22 +20,30 @@
  */
 import type { Verdict } from '@/types/api';
 
-export const CHART_SURFACE = '#0c1322';
+// Colours are CSS custom properties, so every chart follows the active theme
+// (light "paper" or dark "graphite") without re-rendering logic. SVG
+// presentation attributes accept var() in all evergreen browsers.
+const token = (name: string) => `rgb(var(--${name}))`;
 
-/** Validated fill steps for verdict series. */
+export const CHART_SURFACE = token('elevated');
+
+/** Verdict series fills: the same hues as the verdict ink, per theme. */
 export const VERDICT_FILL: Record<Verdict, string> = {
-  SAFE: '#199e70',
-  SUSPICIOUS: '#c98500',
-  DANGEROUS: '#d5213f',
-  INSUFFICIENT_EVIDENCE: '#6b7280',
+  SAFE: token('safe'),
+  SUSPICIOUS: token('suspicious'),
+  DANGEROUS: token('dangerous'),
+  INSUFFICIENT_EVIDENCE: token('unknown'),
 };
 
 /** Single hue for magnitude-only bars, where the row label carries identity. */
-export const MAGNITUDE_FILL = '#14b8a6';
+export const MAGNITUDE_FILL = token('n-300');
 
 /** Recessive grid and axis ink. */
-export const AXIS_INK = '#64748b';
-export const GRID_INK = '#1c2740';
+export const AXIS_INK = token('n-500');
+export const GRID_INK = token('hairline');
+
+/** Hover band behind a bar or point. */
+export const CURSOR_FILL = 'rgb(var(--ink) / 0.04)';
 
 /** Shared axis/tick styling so every chart reads as one system. */
 export const AXIS_PROPS = {

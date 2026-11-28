@@ -1,64 +1,74 @@
 /** @type {import('tailwindcss').Config} */
+
+// Every colour resolves to a CSS variable holding RGB channels (see
+// src/index.css), so one class list renders correctly in both the light
+// "paper" theme and the dark "graphite" theme, and opacity modifiers such as
+// `bg-brand-500/10` keep working.
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+const scale = (prefix, steps) =>
+  Object.fromEntries(steps.map((step) => [step, v(`${prefix}-${step}`)]));
+
+const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+
 export default {
-  darkMode: 'class',
+  darkMode: ['class', '[data-theme="dark"]'],
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        // Deep navy ground. `canvas` is the page, `surface` panels, `elevated`
-        // cards that sit on panels.
-        canvas: '#070b14',
-        surface: '#0c1322',
-        elevated: '#111a2d',
-        hairline: '#1c2740',
-        // Teal/cyan accent, the product's primary.
-        brand: {
-          50: '#effdfa', 100: '#c8fdf2', 200: '#95f8e7', 300: '#5aebd8',
-          400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e',
-          800: '#115e59', 900: '#134e4a',
-        },
-        // Verdict palette. Chosen for contrast on the navy ground and
-        // distinguishable without relying on hue alone (each pairs with an icon).
+        canvas: v('canvas'),
+        surface: v('surface'),
+        elevated: v('elevated'),
+        hairline: v('hairline'),
+        rule: v('rule'),
+        ink: v('ink'),
+        paper: v('paper'),
+        // The neutral ramp is semantic, not literal: `slate-100` is always
+        // "primary text" and `slate-500` always "secondary text", whichever
+        // theme is active. Warm neutrals, never blue-grey.
+        slate: scale('n', STEPS),
+        white: v('ink'),
+        brand: scale('brand', [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]),
         verdict: {
-          safe: '#34d399',
-          suspicious: '#fbbf24',
-          dangerous: '#fb7185',
-          unknown: '#94a3b8',
+          safe: v('safe'),
+          suspicious: v('suspicious'),
+          dangerous: v('dangerous'),
+          unknown: v('unknown'),
         },
       },
       fontFamily: {
-        sans: ['Inter var', 'Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        sans: ['"IBM Plex Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        serif: ['"Newsreader Variable"', 'Newsreader', 'Georgia', 'Cambria', 'serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       fontSize: {
-        '2xs': ['0.6875rem', { lineHeight: '1rem', letterSpacing: '0.02em' }],
+        '2xs': ['0.6875rem', { lineHeight: '1rem', letterSpacing: '0.01em' }],
+      },
+      borderRadius: {
+        lg: '0.375rem',
+        xl: '0.5rem',
+        '2xl': '0.75rem',
       },
       boxShadow: {
-        panel: '0 1px 0 0 rgba(255,255,255,0.04) inset, 0 8px 32px -12px rgba(0,0,0,0.6)',
-        glow: '0 0 0 1px rgba(45,212,191,0.2), 0 8px 32px -8px rgba(45,212,191,0.18)',
+        panel: '0 1px 0 0 rgb(var(--shadow) / 0.04), 0 1px 3px 0 rgb(var(--shadow) / 0.05)',
+        lift: '0 1px 0 0 rgb(var(--shadow) / 0.04), 0 12px 32px -12px rgb(var(--shadow) / 0.18)',
+        glow: '0 0 0 1px rgb(var(--brand-500) / 0.25)',
       },
-      backgroundImage: {
-        'grid-faint':
-          'linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px)',
-        'brand-sheen':
-          'radial-gradient(60% 50% at 50% 0%, rgba(45,212,191,0.12) 0%, transparent 70%)',
-      },
-      backgroundSize: { 'grid-faint': '44px 44px' },
       keyframes: {
         'fade-up': {
-          from: { opacity: '0', transform: 'translateY(6px)' },
+          from: { opacity: '0', transform: 'translateY(4px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
         shimmer: {
           '100%': { transform: 'translateX(100%)' },
         },
-        'sweep': {
+        sweep: {
           '0%,100%': { opacity: '0.35' },
           '50%': { opacity: '1' },
         },
       },
       animation: {
-        'fade-up': 'fade-up 0.35s cubic-bezier(0.16,1,0.3,1) both',
+        'fade-up': 'fade-up 0.4s cubic-bezier(0.2,0.8,0.2,1) both',
         shimmer: 'shimmer 1.8s infinite',
         sweep: 'sweep 2s ease-in-out infinite',
       },

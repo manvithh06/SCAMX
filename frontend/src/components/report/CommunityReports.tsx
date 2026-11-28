@@ -267,7 +267,7 @@ export function CommunityReportsPanel() {
               className={[
                 'rounded-md border px-2 py-0.5 text-2xs capitalize transition-colors',
                 status === value
-                  ? 'border-brand-500/40 bg-brand-500/10 text-brand-300'
+                  ? 'border-brand-500/40 bg-brand-500/[0.06] text-brand-300'
                   : 'border-hairline bg-surface text-slate-400 hover:border-slate-600 hover:text-slate-200',
               ].join(' ')}
             >

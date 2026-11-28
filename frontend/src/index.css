@@ -1,10 +1,112 @@
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource-variable/newsreader/opsz.css';
+@import '@fontsource-variable/newsreader/opsz-italic.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Design tokens.
+ *
+ * Two themes share one vocabulary. "Paper" (light) is the default: warm
+ * off-white ground, near-black ink, hairline rules instead of heavy cards.
+ * "Graphite" (dark) is the same system inverted, warm rather than navy.
+ * Values are bare RGB channels so Tailwind opacity modifiers work.
+ *
+ * The neutral ramp n-50 ... n-950 is semantic: low numbers are the strongest
+ * ink, high numbers recede towards the ground, in BOTH themes.
+ */
 @layer base {
   :root {
+    color-scheme: light;
+
+    --canvas: 245 244 239;
+    --surface: 252 251 248;
+    --elevated: 255 255 255;
+    --hairline: 226 223 214;
+    --rule: 205 201 190;
+    --ink: 22 21 18;
+    --paper: 252 251 248;
+    --shadow: 40 34 20;
+
+    --n-50: 18 17 14;
+    --n-100: 24 23 20;
+    --n-200: 36 35 31;
+    --n-300: 62 60 54;
+    --n-400: 92 89 81;
+    --n-500: 117 113 103;
+    --n-600: 140 136 125;
+    --n-700: 196 192 181;
+    --n-800: 214 210 200;
+    --n-900: 232 229 221;
+    --n-950: 252 251 248;
+
+    /* Cobalt: the colour of a rubber stamp, not a SaaS gradient. */
+    --brand-50: 239 241 252;
+    --brand-100: 224 228 250;
+    --brand-200: 33 46 150;
+    --brand-300: 38 53 168;
+    --brand-400: 44 62 190;
+    --brand-500: 44 62 190;
+    --brand-600: 34 48 156;
+    --brand-700: 28 40 130;
+    --brand-800: 22 32 104;
+    --brand-900: 16 24 80;
+
+    --safe: 21 115 71;
+    --suspicious: 166 102 0;
+    --dangerous: 192 44 30;
+    --unknown: 112 110 104;
+
+    --mark-accent: 126 140 248;
+  }
+
+  [data-theme='dark'] {
     color-scheme: dark;
+
+    --canvas: 19 18 16;
+    --surface: 25 24 22;
+    --elevated: 31 30 27;
+    --hairline: 45 43 39;
+    --rule: 66 63 57;
+    --ink: 244 242 236;
+    --paper: 19 18 16;
+    --shadow: 0 0 0;
+
+    --n-50: 250 249 245;
+    --n-100: 240 238 232;
+    --n-200: 226 223 216;
+    --n-300: 199 195 186;
+    --n-400: 164 160 150;
+    --n-500: 134 130 121;
+    --n-600: 106 102 94;
+    --n-700: 72 69 63;
+    --n-800: 52 50 46;
+    --n-900: 34 33 30;
+    --n-950: 19 18 16;
+
+    --brand-50: 30 33 58;
+    --brand-100: 38 42 76;
+    --brand-200: 196 202 255;
+    --brand-300: 170 180 255;
+    --brand-400: 146 158 252;
+    --brand-500: 140 153 250;
+    --brand-600: 116 130 240;
+    --brand-700: 96 110 220;
+    --brand-800: 76 88 190;
+    --brand-900: 56 66 150;
+
+    --safe: 92 196 140;
+    --suspicious: 232 176 72;
+    --dangerous: 246 118 98;
+    --unknown: 150 146 138;
+
+    --mark-accent: 44 62 190;
   }
 
   * {
@@ -16,18 +118,24 @@
   }
 
   body {
-    @apply bg-canvas text-slate-200 antialiased;
-    font-feature-settings: 'cv11', 'ss01';
+    @apply bg-canvas font-sans text-[0.9375rem] text-slate-200 antialiased;
+    font-feature-settings: 'ss02', 'zero';
     text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-feature-settings: 'kern', 'liga';
   }
 
   /* Visible, consistent focus ring. Never removed - keyboard users rely on it. */
   :focus-visible {
-    @apply outline-none ring-2 ring-brand-400/70 ring-offset-2 ring-offset-canvas;
+    @apply outline-none ring-2 ring-brand-500/60 ring-offset-2 ring-offset-canvas;
   }
 
   ::selection {
-    @apply bg-brand-400/30 text-white;
+    @apply bg-brand-500/20 text-slate-50;
   }
 
   ::-webkit-scrollbar {
@@ -35,10 +143,10 @@
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-canvas;
+    @apply bg-transparent;
   }
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full border-2 border-canvas bg-slate-700;
+    @apply rounded-full border-[3px] border-solid border-canvas bg-slate-700;
   }
   ::-webkit-scrollbar-thumb:hover {
     @apply bg-slate-600;
@@ -46,13 +154,23 @@
 }
 
 @layer components {
-  /* Glass panels, used sparingly - on the shell and on hero surfaces only. */
   .panel {
-    @apply rounded-xl border border-hairline bg-surface/80 shadow-panel backdrop-blur-sm;
+    @apply rounded-xl border border-hairline bg-elevated shadow-lift;
   }
 
   .panel-flat {
-    @apply rounded-xl border border-hairline bg-surface;
+    @apply rounded-xl border border-hairline bg-elevated shadow-panel;
+  }
+
+  /* Small-caps label used for section eyebrows and table headers. */
+  .eyebrow {
+    @apply font-mono text-2xs font-medium uppercase tracking-[0.08em] text-slate-500;
+  }
+
+  /* Serif display type for page titles and the verdict headline. */
+  .display {
+    @apply font-serif font-normal tracking-[-0.015em] text-slate-50;
+    font-variation-settings: 'opsz' 72;
   }
 
   /* Monospace treatment for anything the user submitted. Always rendered as
@@ -68,6 +186,9 @@
   }
   .text-pretty {
     text-wrap: pretty;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
   }
 }
 

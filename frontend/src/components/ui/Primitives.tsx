@@ -15,18 +15,18 @@ type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-500 text-slate-950 font-semibold hover:bg-brand-400 active:bg-brand-600 shadow-[0_1px_0_0_rgba(255,255,255,0.15)_inset]',
+    'bg-slate-50 text-slate-950 font-medium hover:bg-slate-300 active:bg-slate-400 shadow-[0_1px_2px_rgb(var(--shadow)/0.12)]',
   secondary:
-    'bg-elevated text-slate-200 border border-hairline hover:border-brand-500/50 hover:bg-elevated/80',
-  ghost: 'text-slate-300 hover:bg-white/5 hover:text-white',
+    'bg-elevated text-slate-200 font-medium border border-rule/70 shadow-[0_1px_2px_rgb(var(--shadow)/0.06)] hover:border-rule hover:bg-surface',
+  ghost: 'text-slate-400 font-medium hover:bg-white/5 hover:text-slate-100',
   danger:
-    'bg-verdict-dangerous/15 text-verdict-dangerous border border-verdict-dangerous/30 hover:bg-verdict-dangerous/25',
+    'bg-verdict-dangerous/10 text-verdict-dangerous font-medium border border-verdict-dangerous/30 hover:bg-verdict-dangerous/15',
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
+  sm: 'h-8 px-3 text-[0.8125rem] gap-1.5 rounded-lg',
   md: 'h-10 px-4 text-sm gap-2 rounded-lg',
-  lg: 'h-12 px-6 text-base gap-2.5 rounded-xl',
+  lg: 'h-12 px-5 text-[0.9375rem] gap-2.5 rounded-lg',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -93,13 +93,13 @@ export function CardHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-4 flex items-start justify-between gap-4">
-      <div className="flex min-w-0 items-start gap-3">
-        {icon && <div className="mt-0.5 shrink-0 text-brand-400">{icon}</div>}
+    <div className="mb-5 flex items-start justify-between gap-4">
+      <div className="flex min-w-0 items-start gap-2.5">
+        {icon && <div className="mt-[3px] shrink-0 text-slate-500 [&>svg]:h-4 [&>svg]:w-4">{icon}</div>}
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold tracking-tight text-white">{title}</h3>
+          <h3 className="text-[0.9375rem] font-semibold tracking-[-0.005em] text-slate-50">{title}</h3>
           {description && (
-            <p className="mt-1 text-xs leading-relaxed text-slate-400 text-pretty">{description}</p>
+            <p className="mt-1 text-[0.8125rem] leading-relaxed text-slate-500 text-pretty">{description}</p>
           )}
         </div>
       </div>
@@ -112,12 +112,12 @@ export function CardHeader({
 type BadgeTone = 'neutral' | 'brand' | 'safe' | 'suspicious' | 'dangerous' | 'unknown';
 
 const BADGE_TONES: Record<BadgeTone, string> = {
-  neutral: 'bg-white/5 text-slate-300 border-white/10',
-  brand: 'bg-brand-500/12 text-brand-300 border-brand-500/25',
-  safe: 'bg-verdict-safe/12 text-verdict-safe border-verdict-safe/25',
-  suspicious: 'bg-verdict-suspicious/12 text-verdict-suspicious border-verdict-suspicious/25',
-  dangerous: 'bg-verdict-dangerous/12 text-verdict-dangerous border-verdict-dangerous/25',
-  unknown: 'bg-verdict-unknown/12 text-verdict-unknown border-verdict-unknown/25',
+  neutral: 'bg-white/[0.04] text-slate-400 border-rule/60',
+  brand: 'bg-brand-500/[0.07] text-brand-300 border-brand-500/25',
+  safe: 'bg-verdict-safe/[0.08] text-verdict-safe border-verdict-safe/30',
+  suspicious: 'bg-verdict-suspicious/[0.08] text-verdict-suspicious border-verdict-suspicious/30',
+  dangerous: 'bg-verdict-dangerous/[0.08] text-verdict-dangerous border-verdict-dangerous/30',
+  unknown: 'bg-verdict-unknown/[0.08] text-verdict-unknown border-verdict-unknown/30',
 };
 
 export function Badge({
@@ -134,7 +134,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-2xs font-medium uppercase tracking-wide',
+        'inline-flex items-center gap-1.5 rounded border px-1.5 py-[3px] font-mono text-[0.65rem] font-medium uppercase leading-none tracking-[0.06em]',
         BADGE_TONES[tone],
         className,
       )}
@@ -152,9 +152,9 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
       <input
         ref={ref}
         className={cn(
-          'w-full rounded-lg border border-hairline bg-canvas/70 px-3.5 py-2.5 text-sm text-slate-100',
-          'placeholder:text-slate-500 transition-colors',
-          'hover:border-slate-600 focus:border-brand-500/60',
+          'w-full rounded-lg border border-rule/70 bg-elevated px-3.5 py-2.5 text-sm text-slate-100',
+          'shadow-[inset_0_1px_2px_rgb(var(--shadow)/0.05)] placeholder:text-slate-600 transition-colors',
+          'hover:border-rule focus:border-brand-500/70',
           'disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
@@ -170,10 +170,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
       <textarea
         ref={ref}
         className={cn(
-          'w-full resize-y rounded-lg border border-hairline bg-canvas/70 px-3.5 py-2.5',
+          'w-full resize-y rounded-lg border border-rule/70 bg-elevated px-3.5 py-3',
           'font-mono text-[0.8125rem] leading-relaxed text-slate-100',
-          'placeholder:font-sans placeholder:text-sm placeholder:text-slate-500',
-          'transition-colors hover:border-slate-600 focus:border-brand-500/60',
+          'shadow-[inset_0_1px_2px_rgb(var(--shadow)/0.05)]',
+          'placeholder:font-sans placeholder:text-sm placeholder:text-slate-600',
+          'transition-colors hover:border-rule focus:border-brand-500/70',
           className,
         )}
         {...rest}
@@ -193,7 +194,7 @@ export function Label({
 }) {
   return (
     <label htmlFor={htmlFor} className="mb-1.5 flex items-baseline justify-between gap-3">
-      <span className="text-xs font-medium text-slate-300">{children}</span>
+      <span className="text-[0.8125rem] font-medium text-slate-200">{children}</span>
       {hint && <span className="text-2xs text-slate-500">{hint}</span>}
     </label>
   );
@@ -208,8 +209,8 @@ export function Tooltip({ label, children }: { label: string; children: ReactNod
         role="tooltip"
         className={cn(
           'pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 w-max max-w-xs -translate-x-1/2',
-          'rounded-lg border border-hairline bg-elevated px-2.5 py-1.5 text-2xs font-normal normal-case',
-          'leading-relaxed tracking-normal text-slate-200 opacity-0 shadow-panel transition-opacity',
+          'rounded-md bg-slate-50 px-2.5 py-1.5 font-sans text-2xs font-normal normal-case',
+          'leading-relaxed tracking-normal text-slate-950 opacity-0 shadow-lift transition-opacity',
           'group-hover/tip:opacity-100 group-focus-within/tip:opacity-100',
         )}
       >
@@ -253,13 +254,11 @@ export function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
       {icon && (
-        <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl border border-hairline bg-elevated text-slate-500">
-          {icon}
-        </div>
+        <div className="mb-4 text-slate-600 [&>svg]:h-6 [&>svg]:w-6">{icon}</div>
       )}
-      <h3 className="text-sm font-semibold text-slate-200">{title}</h3>
+      <h3 className="display text-xl">{title}</h3>
       {description && (
-        <p className="mt-1.5 max-w-sm text-xs leading-relaxed text-slate-400 text-pretty">
+        <p className="mt-2 max-w-sm text-[0.8125rem] leading-relaxed text-slate-500 text-pretty">
           {description}
         </p>
       )}
@@ -295,18 +294,18 @@ export function StatTile({
           ? 'text-verdict-dangerous'
           : tone === 'brand'
             ? 'text-brand-300'
-            : 'text-white';
+            : 'text-slate-50';
 
   return (
-    <div className="panel-flat p-4">
+    <div className="panel-flat px-5 pb-4 pt-4">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-2xs font-medium uppercase tracking-wider text-slate-500">{label}</span>
-        {icon && <span className="text-slate-600">{icon}</span>}
+        <span className="eyebrow">{label}</span>
+        {icon && <span className="text-slate-700 [&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>}
       </div>
-      <div className={cn('mt-2 text-2xl font-semibold tabular-nums tracking-tight', accent)}>
+      <div className={cn('display mt-3 text-[2.5rem] leading-none tabular-nums', accent)}>
         {value}
       </div>
-      {sublabel && <div className="mt-1 text-2xs text-slate-500">{sublabel}</div>}
+      {sublabel && <div className="mt-2.5 text-xs text-slate-500">{sublabel}</div>}
     </div>
   );
 }

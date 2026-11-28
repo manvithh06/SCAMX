@@ -77,10 +77,10 @@ const NODE_TYPES: Array<{ id: GraphNodeType; label: string }> = [
 ];
 
 const RISK_STYLE: Record<string, { border: string; text: string }> = {
-  dangerous: { border: '#d5213f', text: '#fb7185' },
-  suspicious: { border: '#c98500', text: '#fbbf24' },
-  safe: { border: '#199e70', text: '#34d399' },
-  unknown: { border: '#334155', text: '#94a3b8' },
+  dangerous: { border: 'rgb(var(--dangerous) / 0.55)', text: 'rgb(var(--dangerous))' },
+  suspicious: { border: 'rgb(var(--suspicious) / 0.55)', text: 'rgb(var(--suspicious))' },
+  safe: { border: 'rgb(var(--safe) / 0.55)', text: 'rgb(var(--safe))' },
+  unknown: { border: 'rgb(var(--rule))', text: 'rgb(var(--n-400))' },
 };
 
 /**
@@ -129,12 +129,12 @@ function layout(graph: GraphResponse): { nodes: Node[]; edges: Edge[] } {
     // The note is the tooltip, so hovering any edge explains why it exists.
     data: { note: edge.evidence_note, confidence: edge.confidence },
     animated: edge.relationship === 'shares_fingerprint',
-    style: { stroke: '#1c2740', strokeWidth: 1.5 },
-    labelStyle: { fill: '#64748b', fontSize: 9, fontFamily: 'ui-monospace, monospace' },
-    labelBgStyle: { fill: '#0c1322', fillOpacity: 0.9 },
+    style: { stroke: 'rgb(var(--rule))', strokeWidth: 1.25 },
+    labelStyle: { fill: 'rgb(var(--n-500))', fontSize: 9, fontFamily: '"IBM Plex Mono", ui-monospace, monospace' },
+    labelBgStyle: { fill: 'rgb(var(--canvas))', fillOpacity: 0.95 },
     labelBgPadding: [4, 2] as [number, number],
     labelBgBorderRadius: 3,
-    markerEnd: { type: MarkerType.ArrowClosed, color: '#1c2740', width: 14, height: 14 },
+    markerEnd: { type: MarkerType.ArrowClosed, color: 'rgb(var(--rule))', width: 14, height: 14 },
   }));
 
   return { nodes, edges };
@@ -150,12 +150,13 @@ function buildNode(node: GraphNode, position: { x: number; y: number }): Node {
     sourcePosition: Position.Right,
     targetPosition: Position.Left,
     style: {
-      background: node.type === 'scan' ? '#111a2d' : '#0c1322',
-      border: `1px solid ${risk?.border ?? '#334155'}`,
-      borderRadius: 10,
+      background: node.type === 'scan' ? 'rgb(var(--elevated))' : 'rgb(var(--surface))',
+      border: `1px solid ${risk?.border ?? 'rgb(var(--rule))'}`,
+      borderRadius: 6,
       padding: 0,
       width: 230,
-      color: '#e2e8f0',
+      color: 'rgb(var(--n-100))',
+      boxShadow: '0 1px 2px rgb(var(--shadow) / 0.06)',
       fontSize: 11,
     },
   } as Node;
@@ -243,7 +244,7 @@ export function IntelligencePage() {
                 className={[
                   'rounded-md border px-2 py-0.5 text-2xs transition-colors',
                   kinds.includes(type.id)
-                    ? 'border-brand-500/40 bg-brand-500/10 text-brand-300'
+                    ? 'border-brand-500/40 bg-brand-500/[0.06] text-brand-300'
                     : 'border-hairline bg-surface text-slate-400 hover:border-slate-600 hover:text-slate-200',
                 ].join(' ')}
               >
@@ -299,7 +300,7 @@ export function IntelligencePage() {
         </Card>
       ) : (
         <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
-          <div className="panel-flat h-[34rem] overflow-hidden">
+          <div className="panel-flat h-[36rem] overflow-hidden bg-canvas">
             <ReactFlow
               nodes={renderedNodes}
               edges={flow.edges}
@@ -312,7 +313,7 @@ export function IntelligencePage() {
               nodesConnectable={false}
               elementsSelectable
             >
-              <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="#1c2740" />
+              <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="rgb(var(--rule))" />
               <Controls
                 showInteractive={false}
                 className="!border-hairline !bg-surface [&>button]:!border-hairline [&>button]:!bg-surface [&>button]:!fill-slate-400"
@@ -351,7 +352,7 @@ export function IntelligencePage() {
             </Card>
 
             {data.includes_demo_data && (
-              <div className="rounded-lg border border-brand-500/25 bg-brand-500/5 p-3">
+              <div className="rounded-lg border border-brand-500/25 bg-brand-500/[0.035] p-3">
                 <Badge tone="brand">Contains demo data</Badge>
                 <p className="mt-2 text-2xs leading-relaxed text-slate-400">
                   Some nodes come from scans marked as demo data. Untick "Include demo data" above to
@@ -386,7 +387,7 @@ function NodeCard({ node }: { node: GraphNode }) {
           {node.type.replace(/_/g, ' ')}
         </span>
         {node.occurrence_count > 1 && (
-          <span className="ml-auto rounded bg-white/10 px-1 font-mono text-[9px] text-slate-300">
+          <span className="ml-auto rounded bg-white/[0.06] px-1 font-mono text-[9px] text-slate-300">
             &times;{node.occurrence_count}
           </span>
         )}
@@ -395,7 +396,7 @@ function NodeCard({ node }: { node: GraphNode }) {
       <div
         dir="ltr"
         className="mt-1 truncate font-mono text-[10px] leading-tight"
-        style={{ color: isScan ? risk?.text : '#cbd5e1' }}
+        style={{ color: isScan ? risk?.text : 'rgb(var(--n-200))' }}
       >
         {node.label}
       </div>

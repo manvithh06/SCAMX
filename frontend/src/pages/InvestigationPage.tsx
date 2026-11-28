@@ -475,7 +475,7 @@ function TechnicalPanel({ scan }: { scan: ScanDetail }) {
                       className="block h-full rounded-full"
                       style={{
                         width: `${Math.min(100, (Math.abs(value) / 60) * 100)}%`,
-                        background: value < 0 ? '#199e70' : '#d5213f',
+                        background: value < 0 ? 'rgb(var(--safe))' : 'rgb(var(--dangerous))',
                       }}
                     />
                   </span>
