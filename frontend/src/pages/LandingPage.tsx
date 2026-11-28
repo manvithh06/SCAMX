@@ -11,6 +11,7 @@
 import { ArrowRight, ArrowUpRight, Github, Minus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Headline } from '@/components/landing/Headline';
 import { ScanFeed } from '@/components/landing/ScanFeed';
 import { VERDICT_META, VerdictBadge } from '@/components/report/Verdict';
 import { Wordmark } from '@/components/ui/Brand';
@@ -157,9 +158,7 @@ export function LandingPage() {
               Fraud intelligence you can audit
             </p>
 
-            <h1 className="display mt-6 text-[2.75rem] leading-[1.02] text-balance sm:text-[4.25rem]">
-              Know what a link is <em className="italic text-brand-400">before</em> you click it.
-            </h1>
+            <Headline />
 
             <p className="mt-6 max-w-xl text-[1.0625rem] leading-relaxed text-slate-400 text-pretty">
               SCAMX checks phishing links, scam SMS, suspicious emails and screenshots, then shows
@@ -279,7 +278,7 @@ export function LandingPage() {
               <p className="font-mono text-2xs font-medium uppercase tracking-[0.08em] text-brand-300">
                 Measured, never asserted
               </p>
-              <h2 className="mt-4 font-serif text-[2.25rem] leading-[1.08] tracking-[-0.015em] text-balance">
+              <h2 className="mt-4 font-display text-[2.25rem] font-semibold leading-[1.02] tracking-[-0.015em] [font-stretch:82%] [word-spacing:0.06em] text-balance">
                 The honest number is lower. It is also the one you can trust.
               </h2>
               <p className="mt-5 text-sm leading-relaxed text-slate-400 text-pretty">
@@ -303,7 +302,7 @@ export function LandingPage() {
                 ['0.003', 'False-positive rate, text model', 'on 1,032 held-out messages'],
               ].map(([value, label, note]) => (
                 <div key={label} className="bg-brand-50 p-6">
-                  <dd className="font-serif text-[2.75rem] leading-none tabular-nums tracking-[-0.02em] text-brand-300">{value}</dd>
+                  <dd className="font-display text-[2.75rem] font-semibold leading-none tabular-nums tracking-[-0.02em] [font-stretch:82%] text-brand-300">{value}</dd>
                   <dt className="mt-3 text-[0.8125rem] font-medium">{label}</dt>
                   <p className="mt-1 text-xs leading-relaxed text-slate-500">{note}</p>
                 </div>
