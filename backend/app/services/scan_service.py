@@ -22,6 +22,7 @@ rendered as text by the frontend, never as markup.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import time
 from dataclasses import dataclass
@@ -790,7 +791,9 @@ async def scan_screenshot(
     extracted text), that text is classified instead of the OCR output.
     """
     started = time.perf_counter()
-    ocr = extract_text(image_bytes, content_type)
+    # OCR is CPU-bound and synchronous. Run it off the event loop so the
+    # server keeps answering (health checks included) while an image is read.
+    ocr = await asyncio.to_thread(extract_text, image_bytes, content_type)
 
     text = (confirmed_text or ocr.text or "").strip()
     if not text:

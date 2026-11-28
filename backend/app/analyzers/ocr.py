@@ -37,7 +37,9 @@ ALLOWED_CONTENT_TYPES: frozenset[str] = frozenset(
 MAX_PIXELS = 40_000_000          # ~40 MP
 MAX_DIMENSION = 12_000           # px per side
 # Downscale target: OCR gains nothing above this and it bounds CPU time.
-OCR_MAX_DIMENSION = 2_600
+# 1800px keeps message screenshots fully legible while cutting Tesseract's
+# work roughly in half compared with 2600px on small cloud instances.
+OCR_MAX_DIMENSION = 1_800
 
 
 @dataclass(slots=True)
@@ -235,10 +237,9 @@ def extract_text(image_bytes: bytes, declared_content_type: str | None = None) -
 
         # Rebuild lines rather than joining every word with a space, so that
         # message structure (and therefore URL integrity) survives.
-        raw_text = pytesseract.image_to_string(image, lang=lang, config=config)
-        result.text = "\n".join(
-            line.strip() for line in raw_text.splitlines() if line.strip()
-        )[: get_settings().max_text_length]
+        # Lines are rebuilt from the same pass that produced the confidences,
+        # rather than running Tesseract a second time for plain text.
+        result.text = _lines_from_data(data)[: get_settings().max_text_length]
         result.word_count = len(words)
         result.mean_confidence = (
             round(sum(confidences) / len(confidences), 2) if confidences else None
@@ -276,32 +277,58 @@ def _mean_confidence(data: dict) -> float:
     return sum(values) / len(values) if values else 0.0
 
 
-def _best_language_pass(pytesseract, image, config: str) -> tuple[str, dict]:  # noqa: ANN001
-    """Pick the language models that read this image best.
+def _lines_from_data(data: dict) -> str:
+    """Rebuild the text, line by line, from `image_to_data` output."""
+    lines: dict[tuple[int, int, int], list[str]] = {}
+    keys = zip(
+        data.get("block_num", []), data.get("par_num", []), data.get("line_num", []),
+        data.get("text", []),
+    )
+    for block, par, line, text in keys:
+        token = (text or "").strip()
+        if token:
+            lines.setdefault((block, par, line), []).append(token)
+    return "\n".join(" ".join(words) for _, words in sorted(lines.items()))
 
-    A single pass with every model loaded reads native script well but can
-    degrade Latin text in the same image, and English-only reads Devanagari as
-    gibberish. So: one pass with all installed models to find which script
-    dominates, then a second pass with just that script plus English, keeping
-    whichever pass Tesseract was more confident in.
+
+# Below this mean confidence an English-only read is treated as a failed read,
+# usually because the text is in another script.
+_ENGLISH_OK = 70.0
+
+
+def _best_language_pass(pytesseract, image, config: str) -> tuple[str, dict]:  # noqa: ANN001
+    """Pick the language models that read this image best, cheaply.
+
+    Most screenshots are English, so the first pass loads only the English
+    model - the fastest read. Only when that read is poor (Devanagari or
+    Kannada read as Latin comes out low-confidence) are the Hindi and Kannada
+    models loaded, and the more confident read wins. One Tesseract call per
+    pass; an English screenshot costs exactly one.
     """
     from app.analyzers.language import detect_language
 
     installed = ocr_languages() or ("eng",)
-    first_lang = "+".join(installed)
-    first = pytesseract.image_to_data(
-        image, lang=first_lang, config=config, output_type=pytesseract.Output.DICT
+    english = pytesseract.image_to_data(
+        image, lang="eng", config=config, output_type=pytesseract.Output.DICT
     )
-    if len(installed) == 1:
-        return first_lang, first
+    indic = [lang for lang in installed if lang != "eng"]
+    if not indic or _mean_confidence(english) >= _ENGLISH_OK:
+        return "eng", english
 
-    detected = detect_language(" ".join(t for t in first.get("text", []) if t))
-    focused_lang = {"hi": "hin+eng", "kn": "kan+eng"}.get(detected.code, "eng")
-    if focused_lang.split("+")[0] not in installed:
-        return first_lang, first
-    second = pytesseract.image_to_data(
-        image, lang=focused_lang, config=config, output_type=pytesseract.Output.DICT
+    multi_lang = "+".join([*indic, "eng"])
+    multi = pytesseract.image_to_data(
+        image, lang=multi_lang, config=config, output_type=pytesseract.Output.DICT
     )
-    if _mean_confidence(second) >= _mean_confidence(first):
-        return focused_lang, second
-    return first_lang, first
+    detected = detect_language(_lines_from_data(multi))
+    # A native-script read keeps that script's model first; it reads Indic
+    # glyphs better than the mixed pass ordering would.
+    focused = {"hi": "hin+eng", "kn": "kan+eng"}.get(detected.code)
+    if focused and focused.split("+")[0] in installed:
+        second = pytesseract.image_to_data(
+            image, lang=focused, config=config, output_type=pytesseract.Output.DICT
+        )
+        if _mean_confidence(second) >= _mean_confidence(multi):
+            return focused, second
+    if _mean_confidence(multi) >= _mean_confidence(english):
+        return multi_lang, multi
+    return "eng", english

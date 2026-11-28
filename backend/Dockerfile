@@ -32,6 +32,7 @@ ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app/backend \
+    OMP_THREAD_LIMIT=1 \
     # The distro package installs language data here, so the app's own
     # tessdata directory is not needed in the container.
     TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata
