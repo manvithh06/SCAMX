@@ -16,6 +16,8 @@ from app.db.models import Scan, ScanFeedback, ScanIndicator, ExtractedIndicator
 from app.db.session import get_db
 from app.schemas.common import Page
 from app.schemas.scans import (
+    AiAnalysisOut,
+    AiAnalysisResponse,
     EmailScanRequest,
     EvidenceOut,
     ExplanationOut,
@@ -30,7 +32,8 @@ from app.schemas.scans import (
     TimelineResponse,
     UrlScanRequest,
 )
-from app.services import scan_service
+from app.core.config import get_settings
+from app.services import ai_analysis, scan_service
 from app.services.retention_service import delete_scans
 from app.services.timeline_service import build_timeline
 
@@ -382,6 +385,55 @@ async def submit_feedback(
             "verdict or retrain a model automatically."
         ),
     }
+
+
+@router.post(
+    "/{scan_id}/ai-analysis",
+    dependencies=[Depends(scan_limit)],
+    response_model=AiAnalysisResponse,
+    summary="AI analyst's written analysis of one investigation",
+    description=(
+        "Asks the configured LLM (Gemini, Claude or an OpenAI-compatible model) "
+        "for a narrative analysis of this scan, grounded in SCAMX's own evidence. "
+        "Cached on the scan; pass refresh=true to regenerate. Advisory only: it "
+        "never changes the verdict or risk score. When no provider is configured "
+        "or the call fails, returns available=false with the reason."
+    ),
+)
+async def get_ai_analysis(
+    scan_id: uuid.UUID,
+    refresh: bool = Query(False, description="Regenerate even if a cached analysis exists."),
+    db: Session = Depends(get_db),
+) -> AiAnalysisResponse:
+    scan = db.get(Scan, scan_id)
+    if scan is None:
+        raise NotFoundError(f"No scan exists with id {scan_id}.")
+    settings = get_settings()
+    meta = {
+        "provider": settings.llm_provider if settings.llm_configured else None,
+        "model": settings.resolved_llm_model if settings.llm_configured else None,
+    }
+
+    cached = (scan.explanation or {}).get("ai_analysis")
+    if cached and not refresh:
+        return AiAnalysisResponse(
+            available=True, cached=True, analysis=AiAnalysisOut(**cached), **meta
+        )
+
+    try:
+        analysis = await ai_analysis.generate(scan)
+    except ai_analysis.AiAnalysisUnavailable as exc:
+        return AiAnalysisResponse(available=False, reason=str(exc), **meta)
+
+    # Reassign rather than mutate: SQLAlchemy only tracks a JSON column when
+    # the attribute itself is replaced.
+    explanation = dict(scan.explanation or {})
+    explanation["ai_analysis"] = analysis.model_dump()
+    scan.explanation = explanation
+    db.commit()
+    return AiAnalysisResponse(
+        available=True, analysis=AiAnalysisOut(**analysis.model_dump()), **meta
+    )
 
 
 @router.delete(

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AiAnalystPanel } from '@/components/report/AiAnalystPanel';
 import { isReportable, ReportIndicatorForm } from '@/components/report/CommunityReports';
 import { DetailRow, EvidenceList } from '@/components/report/EvidenceCard';
 import { InvestigationTimeline } from '@/components/report/InvestigationTimeline';
@@ -86,6 +87,8 @@ export function InvestigationPage() {
         durationMs={scan.duration_ms}
         isDemo={scan.is_demo}
       />
+
+      <AiAnalystPanel scan={scan} />
 
       {scan.explanation && <ExplanationPanel scan={scan} />}
 

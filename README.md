@@ -72,6 +72,22 @@ there is one entry point and no CORS. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.m
 
 ---
 
+## Turning on the AI analyst (optional)
+
+Everything works without a key. To add the AI write-up on each investigation,
+put a key in `.env` and restart the backend:
+
+```bash
+LLM_PROVIDER=gemini          # or anthropic / openai
+LLM_API_KEY=your-key-here    # Google AI Studio key for Gemini
+LLM_MODEL=gemini-3.8-flash   # optional; the provider default is used if empty
+```
+
+With a key set, a short excerpt of each scan you open is sent to that
+provider; the Settings page says so. The verdict and score never depend on it.
+
+---
+
 ## What it does
 
 | Feature | What you get |
@@ -83,6 +99,7 @@ there is one entry point and no CORS. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.m
 | **Hindi & Kannada** | Cue sets for Hindi (Devanagari), Kannada and romanised Hindi, with script-aware negation; the English model is not applied to native script |
 | **Email authenticity** | Display-name spoofing, reply-to mismatch, claimed SPF/DKIM/DMARC, link-text decoys |
 | **Screenshot intelligence** | OCR in English, Hindi and Kannada, with a review step — you confirm the text before it is judged |
+| **AI analyst** | Optional Gemini / Claude / OpenAI write-up of each scan: tactics, red flags, next steps, a Hindi or Kannada summary for local-language messages. Grounded in SCAMX's evidence, advisory only - it never changes a verdict |
 | **AI scam investigator** | Evidence-grounded explanations; deterministic by default, optional LLM |
 | **Risk engine** | Documented, testable scoring with family caps and corroboration gates |
 | **Intelligence graph** | Indicators linked by evidence-typed edges, every one explained in words |
@@ -194,9 +211,9 @@ SCAMX/
 │   │   ├── api/v1/     endpoints
 │   │   └── db/         SQLAlchemy models (portable SQLite ↔ PostgreSQL)
 │   ├── alembic/        migrations
-│   └── tests/          268 tests
+│   └── tests/          285 tests
 ├── frontend/           React + TypeScript + Vite + Tailwind
-│   └── src/            8 routes, 58 tests
+│   └── src/            8 routes, 64 tests
 ├── ml/
 │   ├── training/       reproducible training scripts
 │   ├── features/       feature matrix (imports the backend's extractor)
@@ -235,8 +252,8 @@ implementation to drift.
 ## Testing
 
 ```bash
-.venv/bin/python -m pytest          # 268 backend tests
-cd frontend && npm test             #  58 frontend tests
+.venv/bin/python -m pytest          # 285 backend tests
+cd frontend && npm test             #  64 frontend tests
 node --test extension/test/         #  12 extension tests
 ```
 

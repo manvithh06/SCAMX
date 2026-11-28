@@ -7,6 +7,7 @@
  * message strings.
  */
 import type {
+  AiAnalysisResponse,
   AnalyticsOverview,
   CommunityReport,
   GraphResponse,
@@ -140,6 +141,10 @@ export const api = {
 
   getScan: (id: string) => request<ScanDetail>(`/scans/${id}`),
   scanTimeline: (id: string) => request<TimelineResponse>(`/scans/${id}/timeline`),
+  aiAnalysis: (id: string, refresh = false) =>
+    request<AiAnalysisResponse>(`/scans/${id}/ai-analysis${refresh ? '?refresh=true' : ''}`, {
+      method: 'POST',
+    }),
   deleteScan: (id: string) => request<void>(`/scans/${id}`, { method: 'DELETE' }),
   submitFeedback: (id: string, verdict: string, comment?: string) =>
     request<{ status: string; note: string }>(

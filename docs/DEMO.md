@@ -37,16 +37,16 @@ url         INSUFFICIENT_EVIDENCE    n/a  Unparseable input
 website     DANGEROUS               79    Typosquatted bank domain
 sms         DANGEROUS              100    Bank impersonation SMS
 sms         DANGEROUS              100    Same template, different phone
-sms         DANGEROUS               82    UPI collect-request fraud
-sms         DANGEROUS               84    Fake courier / customs-fee
-sms         DANGEROUS               73    Digital arrest impersonation
-sms         DANGEROUS               78    Electricity disconnection
+sms         DANGEROUS               79    UPI collect-request fraud
+sms         DANGEROUS               81    Fake courier / customs-fee
+sms         DANGEROUS               70    Digital arrest impersonation
+sms         DANGEROUS               75    Electricity disconnection
 sms         SAFE                     0    LEGITIMATE OTP
 sms         SAFE                     0    LEGITIMATE transaction receipt
 sms         SAFE                     0    MARKETING
 sms         DANGEROUS              100    HINDI KYC lure
 sms         DANGEROUS               70    KANNADA digital arrest
-sms         DANGEROUS               96    HINGLISH courier fee
+sms         DANGEROUS               93    HINGLISH courier fee
 sms         SAFE                     0    LEGITIMATE Hindi OTP
 sms         SAFE                     0    LEGITIMATE Kannada OTP
 email       DANGEROUS              100    Phishing email
@@ -246,6 +246,21 @@ switch protection **on**. Visit a page, then re-scan from the popup.
 > "Off by default. It sends the URL only — never page content, never history —
 > and only to your own backend. And it fails open: if the backend is down, your
 > browsing is never blocked."
+
+### The AI analyst (+45 s)
+
+Needs `LLM_PROVIDER=gemini` and `LLM_API_KEY` in `.env`, then a backend
+restart. Open any investigation: the **AI analyst** panel sits under the
+verdict and fills in a few seconds later.
+
+> "This is Gemini's written read of the scan: what it is, how the scam works,
+> the tactics it uses. It is given only our recorded evidence and a fenced
+> excerpt, it cannot look anything up, and an answer that claims a WHOIS date or
+> a threat-feed hit is thrown away. It is labelled advisory: it cannot change
+> the verdict or the score. If it disagrees, you see that as a second opinion."
+
+Open the Hindi scan: the panel adds a **हिन्दी में सारांश** summary for the person
+who received the message.
 
 ### Hindi and Kannada (+45 s)
 

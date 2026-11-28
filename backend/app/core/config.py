@@ -77,11 +77,12 @@ class Settings(BaseSettings):
     ml_artifacts_dir: str = "./ml/artifacts"
 
     # --- LLM ---
-    llm_provider: Literal["none", "anthropic", "openai"] = "none"
+    llm_provider: Literal["none", "anthropic", "openai", "gemini"] = "none"
     llm_api_key: str = ""
-    llm_model: str = "claude-sonnet-5"
+    # Empty = the provider's default (see `resolved_llm_model`).
+    llm_model: str = ""
     llm_base_url: str = ""
-    llm_timeout_seconds: int = 20
+    llm_timeout_seconds: int = 30
 
     @field_validator("log_level")
     @classmethod
@@ -110,7 +111,41 @@ class Settings(BaseSettings):
     @property
     def llm_configured(self) -> bool:
         """True only when a provider *and* a key are present."""
-        return self.llm_provider != "none" and bool(self.llm_api_key.strip())
+        return (
+            self.llm_provider != "none"
+            and bool(self.llm_api_key.strip())
+            and bool(self.resolved_llm_model)
+        )
+
+    @property
+    def resolved_llm_model(self) -> str:
+        """The model to call: LLM_MODEL, or the provider's default.
+
+        A model name from another provider (e.g. a Claude name left over from
+        the example .env while the provider is Gemini) is ignored rather than
+        sent to an API that would reject it.
+        """
+        defaults = {
+            "gemini": "gemini-3.8-flash",
+            "anthropic": "claude-opus-5-5",
+            "openai": "",
+        }
+        prefixes = {"gemini": "gemini", "anthropic": "claude"}
+        model = self.llm_model.strip()
+        expected = prefixes.get(self.llm_provider)
+        if model and (expected is None or model.startswith(expected)):
+            return model
+        return defaults.get(self.llm_provider, "")
+
+    @property
+    def resolved_llm_base_url(self) -> str:
+        if self.llm_base_url.strip():
+            return self.llm_base_url.strip().rstrip("/")
+        return {
+            "gemini": "https://generativelanguage.googleapis.com/v1beta/openai",
+            "anthropic": "https://api.anthropic.com",
+            "openai": "https://api.openai.com/v1",
+        }.get(self.llm_provider, "")
 
     @property
     def moderation_enabled(self) -> bool:

@@ -20,7 +20,8 @@ from app.analyzers.matching import search as _search
 from app.analyzers.scam_categories import ScamCategory, classify_categories
 
 # 1.1.0: Hindi, Kannada and romanised-Hindi cue sets.
-RULES_VERSION = "1.1.0"
+# 1.1.1: shouting rule is case-sensitive, as intended.
+RULES_VERSION = "1.1.1"
 
 
 @dataclass(slots=True)
@@ -65,6 +66,11 @@ class _Rule:
 
 def _p(*parts: str) -> tuple[re.Pattern[str], ...]:
     return tuple(re.compile(x, re.IGNORECASE) for x in parts)
+
+
+def _p_case(*parts: str) -> tuple[re.Pattern[str], ...]:
+    """Case-sensitive patterns, for rules that are *about* letter case."""
+    return tuple(re.compile(x) for x in parts)
 
 
 # --- Fraud-indicative rules -------------------------------------------------
@@ -237,7 +243,9 @@ _POSITIVE_RULES: tuple[_Rule, ...] = (
         ),
         severity="info",
         weight=3.0,
-        patterns=_p(
+        # Case-sensitive on purpose: compiled with IGNORECASE, "[A-Z]{6,}"
+        # matched any two six-letter words, so this fired on most messages.
+        patterns=_p_case(
             r"\b[A-Z]{6,}\b.*\b[A-Z]{6,}\b",
             r"[!?]{3,}",
         ),

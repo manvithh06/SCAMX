@@ -16,12 +16,14 @@ RUN python -m venv /opt/venv \
 
 FROM python:3.11-slim AS runtime
 
-# tesseract-ocr-eng carries the language data; libgomp1 is needed by
+# tesseract-ocr-eng/-hin/-kan carry the English, Hindi and Kannada data; libgomp1 is needed by
 # scikit-learn's HistGradientBoosting at inference time.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         tesseract-ocr \
         tesseract-ocr-eng \
+        tesseract-ocr-hin \
+        tesseract-ocr-kan \
         libgomp1 \
         curl \
     && rm -rf /var/lib/apt/lists/*

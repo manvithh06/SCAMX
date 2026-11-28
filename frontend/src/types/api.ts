@@ -37,6 +37,37 @@ export interface Explanation {
   possible_scam_category: string | null;
   generated_by: string;
   explainer_version: string;
+  /** Cached AI analyst output, when one has been generated. */
+  ai_analysis?: AiAnalysis | null;
+}
+
+/** A model's written analysis of a scan. Advisory: never changes verdict or score. */
+export interface AiAnalysis {
+  headline: string;
+  assessment: string;
+  tactics: string[];
+  red_flags: string[];
+  reassuring_signs: string[];
+  what_to_do: string[];
+  could_not_check: string[];
+  agrees_with_verdict: boolean;
+  disagreement_note: string | null;
+  local_language: 'hi' | 'kn' | null;
+  local_language_summary: string | null;
+  provider: string;
+  model: string;
+  generated_at: string;
+  version: string;
+}
+
+export interface AiAnalysisResponse {
+  available: boolean;
+  cached: boolean;
+  analysis: AiAnalysis | null;
+  /** User-facing reason when `available` is false. */
+  reason: string | null;
+  provider: string | null;
+  model: string | null;
 }
 
 export interface IndicatorRef {
@@ -288,6 +319,8 @@ export interface PublicConfig {
     notice: string;
   };
   llm_explanations_enabled: boolean;
+  ai_provider?: string | null;
+  ai_model?: string | null;
   ocr_available: boolean;
   ocr_unavailable_reason: string | null;
 }

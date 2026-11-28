@@ -1,20 +1,20 @@
 # Testing
 
-Three suites, 338 tests. Output below is real, from the current tree.
+Three suites, 361 tests. Output below is real, from the current tree.
 
 ```bash
-.venv/bin/python -m pytest          # backend     268
+.venv/bin/python -m pytest          # backend     285
 cd frontend && npm test             # frontend     58
 node --test extension/test/         # extension    12
 ```
 
 ---
 
-## Backend — 268 tests
+## Backend — 285 tests
 
 ```
 $ .venv/bin/python -m pytest -q
-268 passed, 1 warning in 6.29s
+285 passed, 1 warning in 7.09s
 ```
 
 The single warning is an upstream `anyio` deprecation inside Starlette's
@@ -40,6 +40,7 @@ individually).
 | `test_retention.py` | 12 | Deletion recounts shared indicators and drops orphans; purge window, demo and verified-report exemptions, dry run, self-healing |
 | `test_model_versions.py` | 9 | Metrics copied verbatim, active = serving, history outlives artifacts, malformed sidecars skipped |
 | `test_timeline.py` | 8 | Chronology, shared domain and template, reports and moderation, feedback, untrusted values kept out of titles |
+| `test_ai_analysis.py` | 17 | AI analyst: provider config and model defaults, generation and caching, evidence and fenced excerpt in the prompt, rejection of claimed lookups and non-JSON, second opinions, Hindi summary; shouting rule case-sensitivity |
 | `test_multilingual.py` | 51 | Hindi, Kannada and romanised-Hindi corpus verdicts, language detection, native digits, post-verb negation, English model not applied to native script, Hindi screenshot OCR |
 
 ### The tests that matter most
@@ -79,7 +80,7 @@ limits are raised for functional tests; the limiter has its own suite.
 
 ---
 
-## Frontend — 58 tests
+## Frontend — 64 tests
 
 ```
 $ npm test
@@ -91,7 +92,7 @@ $ npm test
  ✓ src/test/pages.test.tsx                 (26 tests)
 
  Test Files  6 passed (6)
-      Tests  58 passed (58)
+      Tests  64 passed (64)
 ```
 
 | File | Covers |

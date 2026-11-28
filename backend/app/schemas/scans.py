@@ -99,6 +99,36 @@ class EvidenceOut(BaseModel):
     )
 
 
+class AiAnalysisOut(BaseModel):
+    """A model's written analysis. Advisory: never changes verdict or score."""
+
+    headline: str
+    assessment: str
+    tactics: list[str] = []
+    red_flags: list[str] = []
+    reassuring_signs: list[str] = []
+    what_to_do: list[str] = []
+    could_not_check: list[str] = []
+    agrees_with_verdict: bool = True
+    disagreement_note: str | None = None
+    local_language: str | None = None
+    local_language_summary: str | None = None
+    provider: str
+    model: str
+    generated_at: str
+    version: str
+
+
+class AiAnalysisResponse(BaseModel):
+    available: bool
+    cached: bool = False
+    analysis: AiAnalysisOut | None = None
+    # User-facing reason when `available` is false.
+    reason: str | None = None
+    provider: str | None = None
+    model: str | None = None
+
+
 class ExplanationOut(BaseModel):
     summary: str
     suspicious_indicators: list[str] = []
@@ -110,6 +140,7 @@ class ExplanationOut(BaseModel):
     possible_scam_category: str | None = None
     generated_by: str
     explainer_version: str
+    ai_analysis: AiAnalysisOut | None = None
 
 
 class ScanSummary(BaseModel):

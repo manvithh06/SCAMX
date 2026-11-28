@@ -187,6 +187,9 @@ class PublicConfig(BaseModel):
     privacy: dict[str, object]
     # True only when both a provider and a key are set; the key itself is never sent.
     llm_explanations_enabled: bool
+    # Which provider/model powers the AI analyst panel, when configured.
+    ai_provider: str | None = None
+    ai_model: str | None = None
     ocr_available: bool
     ocr_unavailable_reason: str | None = None
 

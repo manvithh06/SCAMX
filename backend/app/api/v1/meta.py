@@ -56,9 +56,9 @@ async def health(db: Session = Depends(get_db)) -> HealthResponse:
     )
     checks["retention"] = _retention_check(settings)
     checks["llm_explanations"] = (
-        f"enabled ({settings.llm_provider})"
+        f"AI analyst enabled ({settings.llm_provider}, {settings.resolved_llm_model})"
         if settings.llm_configured
-        else "not configured - using deterministic explanations"
+        else "AI analyst not configured - reports are deterministic"
     )
 
     # The service is usable without models or OCR, so those do not make it
@@ -216,6 +216,8 @@ async def public_config() -> PublicConfig:
             ),
         },
         llm_explanations_enabled=settings.llm_configured,
+        ai_provider=settings.llm_provider if settings.llm_configured else None,
+        ai_model=settings.resolved_llm_model if settings.llm_configured else None,
         ocr_available=ocr_ok,
         ocr_unavailable_reason=ocr_reason,
     )

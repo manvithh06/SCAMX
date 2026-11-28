@@ -1,7 +1,7 @@
 /** TanStack Query bindings for the SCAMX API. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '@/lib/api';
-import type { ModerationStatus, ScanDetail } from '@/types/api';
+import type { AiAnalysis, AiAnalysisResponse, ModerationStatus, ScanDetail } from '@/types/api';
 
 export const queryKeys = {
   health: ['health'] as const,
@@ -17,6 +17,8 @@ export const queryKeys = {
   graph: (params: Record<string, unknown>) => ['graph', params] as const,
   indicator: (kind: string, value: string) => ['indicator', kind, value] as const,
   reports: (params: Record<string, unknown>) => ['reports', params] as const,
+  // Not nested under the scan key: invalidating a scan must not re-run the model.
+  aiAnalysis: (id: string) => ['ai-analysis', id] as const,
 };
 
 /** Health is polled so the sidebar reflects a backend going up or down. */
@@ -68,6 +70,29 @@ export function useScan(id: string | undefined) {
     queryFn: () => api.getScan(id as string),
     enabled: Boolean(id),
   });
+}
+
+/**
+ * The AI analyst's write-up. Generated on first request and cached server-side,
+ * so this is fetched once per scan; `regenerate` forces a fresh one.
+ */
+export function useAiAnalysis(id: string, enabled: boolean, cached?: AiAnalysis | null) {
+  const client = useQueryClient();
+  const query = useQuery({
+    queryKey: queryKeys.aiAnalysis(id),
+    queryFn: () => api.aiAnalysis(id),
+    enabled: enabled && !cached,
+    staleTime: Infinity,
+    retry: false,
+    initialData: cached
+      ? ({ available: true, cached: true, analysis: cached, reason: null, provider: cached.provider, model: cached.model } satisfies AiAnalysisResponse)
+      : undefined,
+  });
+  const regenerate = useMutation({
+    mutationFn: () => api.aiAnalysis(id, true),
+    onSuccess: (data) => client.setQueryData(queryKeys.aiAnalysis(id), data),
+  });
+  return { query, regenerate };
 }
 
 export function useScanTimeline(id: string | undefined) {
